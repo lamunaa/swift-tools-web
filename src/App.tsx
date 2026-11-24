@@ -29,19 +29,27 @@ const VALID_VIEWS = new Set<ViewId>([
   'terms',
 ]);
 
-function parseHashToView(): { view: ViewId; category: ToolCategory } {
-  const raw = window.location.hash.replace(/^#\/?/, '').trim();
-  if (!raw) return { view: 'home', category: 'all' };
-  if (raw === 'text-tools') return { view: 'home', category: 'text' };
-  if (raw === 'image-pdf-tools') return { view: 'home', category: 'media-pdf' };
-  if (VALID_VIEWS.has(raw as ViewId)) {
-    return { view: raw as ViewId, category: 'all' };
+function parseRouteSegment(segment: string): { view: ViewId; category: ToolCategory } {
+  if (!segment) return { view: 'home', category: 'all' };
+  if (segment === 'text-tools') return { view: 'home', category: 'text' };
+  if (segment === 'image-pdf-tools') return { view: 'home', category: 'media-pdf' };
+  if (VALID_VIEWS.has(segment as ViewId)) {
+    return { view: segment as ViewId, category: 'all' };
   }
   return { view: 'home', category: 'all' };
 }
 
+function parseLocationToView(): { view: ViewId; category: ToolCategory } {
+  const hashSegment = window.location.hash.replace(/^#\/?/, '').trim();
+  if (hashSegment) {
+    return parseRouteSegment(hashSegment);
+  }
+  const pathSegment = window.location.pathname.replace(/^\/+|\/+$/g, '').trim();
+  return parseRouteSegment(pathSegment);
+}
+
 export default function App() {
-  const initial = parseHashToView();
+  const initial = parseLocationToView();
   const [activeView, setActiveView] = useState<ViewId>(initial.view);
   const [activeCategory, setActiveCategory] = useState<ToolCategory>(initial.category);
 
@@ -80,13 +88,17 @@ export default function App() {
   );
 
   useEffect(() => {
-    const onHashChange = () => {
-      const parsed = parseHashToView();
+    const onLocationChange = () => {
+      const parsed = parseLocationToView();
       setActiveView(parsed.view);
       setActiveCategory(parsed.category);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', onLocationChange);
+    window.addEventListener('popstate', onLocationChange);
+    return () => {
+      window.removeEventListener('hashchange', onLocationChange);
+      window.removeEventListener('popstate', onLocationChange);
+    };
   }, []);
 
   useEffect(() => {
