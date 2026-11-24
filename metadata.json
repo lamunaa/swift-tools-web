@@ -1,0 +1,6 @@
+{
+  "name": "SwiftTools",
+  "description": "Free, privacy-first browser utilities for text analysis, case conversion, image compression, PDF merging and splitting, and QR code generation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
