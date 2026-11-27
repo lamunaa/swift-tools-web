@@ -12,7 +12,6 @@ import {
   Scissors,
   Trash2,
 } from 'lucide-react';
-import { AdBanner } from '../components/AdBanner';
 import { FaqItem, SeoSection } from '../components/SeoSection';
 
 interface PdfToolsViewProps {
@@ -355,7 +354,7 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({ onBackHome }) => {
         {/* MERGE TAB */}
         {activeTab === 'merge' && (
           <div className="space-y-5">
-            <div className="border-2 border-dashed border-slate-300 bg-[#F8FAFC] rounded-xl p-6 text-center">
+            <div className="border border-slate-300 bg-[#F8FAFC] rounded-xl p-6 text-center">
               <input
                 ref={mergeInputRef}
                 type="file"
@@ -496,7 +495,7 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({ onBackHome }) => {
         {/* SPLIT TAB */}
         {activeTab === 'split' && (
           <div className="space-y-5">
-            <div className="border-2 border-dashed border-slate-300 bg-[#F8FAFC] rounded-xl p-6 text-center">
+            <div className="border border-slate-300 bg-[#F8FAFC] rounded-xl p-6 text-center">
               <input
                 ref={splitInputRef}
                 type="file"
@@ -613,9 +612,6 @@ export const PdfToolsView: React.FC<PdfToolsViewProps> = ({ onBackHome }) => {
           </div>
         )}
       </div>
-
-      {/* AdSense Space Below Tool */}
-      <AdBanner className="mt-8" />
 
       {/* 400+ Word SEO Guide & FAQ */}
       <SeoSection

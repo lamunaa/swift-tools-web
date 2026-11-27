@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Check, Copy, RotateCcw, Trash2 } from 'lucide-react';
-import { AdBanner } from '../components/AdBanner';
 import { FaqItem, SeoSection } from '../components/SeoSection';
 
 interface CaseConverterViewProps {
@@ -287,9 +286,6 @@ export const CaseConverterView: React.FC<CaseConverterViewProps> = ({ onBackHome
           </button>
         </div>
       </div>
-
-      {/* AdSense Space Below Tool */}
-      <AdBanner className="mt-8" />
 
       {/* 350+ Word SEO Guide & FAQ */}
       <SeoSection

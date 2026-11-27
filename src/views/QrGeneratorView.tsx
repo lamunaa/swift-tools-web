@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { AlertTriangle, ArrowLeft, Download, QrCode } from 'lucide-react';
-import { AdBanner } from '../components/AdBanner';
 import { FaqItem, SeoSection } from '../components/SeoSection';
 
 interface QrGeneratorViewProps {
@@ -281,9 +280,6 @@ export const QrGeneratorView: React.FC<QrGeneratorViewProps> = ({ onBackHome }) 
           </button>
         </div>
       </div>
-
-      {/* AdSense Space Below Tool */}
-      <AdBanner className="mt-8" />
 
       {/* 350+ Word SEO Guide & FAQ */}
       <SeoSection

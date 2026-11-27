@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Check, Copy, Download, FileText, Trash2 } from 'lucide-react';
-import { AdBanner } from '../components/AdBanner';
 import { FaqItem, SeoSection } from '../components/SeoSection';
 
 interface WordCounterViewProps {
@@ -328,7 +327,7 @@ export const WordCounterView: React.FC<WordCounterViewProps> = ({ onBackHome }) 
               ))}
             </ul>
           ) : (
-            <div className="mt-6 py-8 px-4 bg-[#F8FAFC] border border-dashed border-slate-200 rounded-lg text-center">
+            <div className="mt-6 py-8 px-4 bg-[#F8FAFC] border border-slate-200 rounded-lg text-center">
               <p className="text-sm font-medium text-slate-600">No keywords yet</p>
               <p className="text-xs text-slate-500 mt-1">
                 Enter text on the left to inspect your top five repeating terms and percentages.
@@ -337,9 +336,6 @@ export const WordCounterView: React.FC<WordCounterViewProps> = ({ onBackHome }) 
           )}
         </aside>
       </div>
-
-      {/* AdSense Space Below Tool */}
-      <AdBanner className="mt-8" />
 
       {/* 400+ Word SEO Guide & 3-Question FAQ */}
       <SeoSection

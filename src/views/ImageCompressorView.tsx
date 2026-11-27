@@ -7,7 +7,6 @@ import {
   RefreshCw,
   Upload,
 } from 'lucide-react';
-import { AdBanner } from '../components/AdBanner';
 import { FaqItem, SeoSection } from '../components/SeoSection';
 
 interface ImageCompressorViewProps {
@@ -234,7 +233,7 @@ export const ImageCompressorView: React.FC<ImageCompressorViewProps> = ({
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`border-2 border-dashed rounded-xl p-6 sm:p-8 text-center transition-colors ${
+          className={`border rounded-xl p-6 sm:p-8 text-center transition-colors ${
             isDragging
               ? 'border-[#2563EB] bg-blue-50/50'
               : 'border-slate-300 bg-[#F8FAFC] hover:border-slate-400'
@@ -443,9 +442,6 @@ export const ImageCompressorView: React.FC<ImageCompressorViewProps> = ({
           </div>
         )}
       </div>
-
-      {/* AdSense Space Below Tool */}
-      <AdBanner className="mt-8" />
 
       {/* 400+ Word SEO Guide & FAQ */}
       <SeoSection

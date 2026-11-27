@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AdBanner } from './components/AdBanner';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ToolCategory, VIEW_SEO_META, ViewId } from './types/routes';
@@ -128,12 +127,7 @@ export default function App() {
         onNavigate={handleNavigate}
       />
 
-      {/* Above-the-Fold AdSense Container (Fixed min-height 90px prevents CLS) */}
-      <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-5">
-        <AdBanner />
-      </div>
-
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-6 pb-8">
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 pt-8 pb-8">
         {activeView === 'home' && (
           <HomeView
             activeCategory={activeCategory}
