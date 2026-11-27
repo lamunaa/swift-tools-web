@@ -133,3 +133,22 @@ export const VIEW_SEO_META: Record<ViewId, { title: string; description: string 
       'Review the SwiftTools Terms of Service, acceptable use guidelines, intellectual property notice, and service disclaimers.',
   },
 };
+
+export const CATEGORY_SEO_META: Record<ToolCategory, { title: string; description: string }> = {
+  all: VIEW_SEO_META.home,
+  text: {
+    title: 'Free Online Text Tools – Word Counter & Case Converter | SwiftTools',
+    description:
+      'Analyze word counts, keyword density, and reading time or clean and convert text cases 100% locally in your browser with SwiftTools.',
+  },
+  'media-pdf': {
+    title: 'Image Compressor & PDF Merger/Splitter Online | SwiftTools',
+    description:
+      'Compress JPG, PNG, and WebP images or merge and split sensitive PDF documents privately in your browser with zero server uploads.',
+  },
+  utilities: {
+    title: 'QR Code & Browser Utilities Online | SwiftTools',
+    description:
+      'Create high-resolution static QR codes for URLs and text with custom colors and instant PNG export right in your browser.',
+  },
+};

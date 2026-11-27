@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { ToolCategory, VIEW_SEO_META, ViewId } from './types/routes';
+import {
+  CATEGORY_SEO_META,
+  ToolCategory,
+  VIEW_SEO_META,
+  ViewId,
+} from './types/routes';
 import { CaseConverterView } from './views/CaseConverterView';
 import { HomeView } from './views/HomeView';
 import { ImageCompressorView } from './views/ImageCompressorView';
@@ -32,6 +37,7 @@ function parseRouteSegment(segment: string): { view: ViewId; category: ToolCateg
   if (!segment) return { view: 'home', category: 'all' };
   if (segment === 'text-tools') return { view: 'home', category: 'text' };
   if (segment === 'image-pdf-tools') return { view: 'home', category: 'media-pdf' };
+  if (segment === 'utilities') return { view: 'home', category: 'utilities' };
   if (VALID_VIEWS.has(segment as ViewId)) {
     return { view: segment as ViewId, category: 'all' };
   }
@@ -47,23 +53,40 @@ function parseLocationToView(): { view: ViewId; category: ToolCategory } {
   return parseRouteSegment(pathSegment);
 }
 
+function getPathForRoute(view: ViewId, category: ToolCategory): string {
+  if (view === 'home') {
+    if (category === 'text') return '/text-tools';
+    if (category === 'media-pdf') return '/image-pdf-tools';
+    if (category === 'utilities') return '/utilities';
+    return '/';
+  }
+  return `/${view}`;
+}
+
+function upsertMetaTag(
+  selector: string,
+  attrName: 'name' | 'property',
+  attrValue: string,
+  content: string
+) {
+  let tag = document.querySelector(selector);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attrName, attrValue);
+    document.head.appendChild(tag);
+  }
+  tag.setAttribute('content', content);
+}
+
 export default function App() {
   const initial = parseLocationToView();
   const [activeView, setActiveView] = useState<ViewId>(initial.view);
   const [activeCategory, setActiveCategory] = useState<ToolCategory>(initial.category);
 
-  const syncHash = useCallback((view: ViewId, category: ToolCategory) => {
-    let targetHash = '';
-    if (view === 'home') {
-      if (category === 'text') targetHash = '#/text-tools';
-      else if (category === 'media-pdf') targetHash = '#/image-pdf-tools';
-      else targetHash = '#/';
-    } else {
-      targetHash = `#/${view}`;
-    }
-
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+  const syncUrl = useCallback((view: ViewId, category: ToolCategory) => {
+    const targetPath = getPathForRoute(view, category);
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState(null, '', targetPath);
     }
   }, []);
 
@@ -72,18 +95,18 @@ export default function App() {
       const nextCategory = category ?? 'all';
       setActiveView(view);
       setActiveCategory(nextCategory);
-      syncHash(view, nextCategory);
+      syncUrl(view, nextCategory);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [syncHash]
+    [syncUrl]
   );
 
   const handleCategoryChange = useCallback(
     (category: ToolCategory) => {
       setActiveCategory(category);
-      syncHash('home', category);
+      syncUrl('home', category);
     },
-    [syncHash]
+    [syncUrl]
   );
 
   useEffect(() => {
@@ -101,21 +124,28 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const seo = VIEW_SEO_META[activeView];
+    const seo =
+      activeView === 'home'
+        ? CATEGORY_SEO_META[activeCategory]
+        : VIEW_SEO_META[activeView];
+
     document.title = seo.title;
-    const descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta) {
-      descMeta.setAttribute('content', seo.description);
+    upsertMetaTag('meta[name="description"]', 'name', 'description', seo.description);
+    upsertMetaTag('meta[property="og:title"]', 'property', 'og:title', seo.title);
+    upsertMetaTag('meta[property="og:description"]', 'property', 'og:description', seo.description);
+    upsertMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', seo.title);
+    upsertMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', seo.description);
+
+    const canonicalUrl = `${window.location.origin}${getPathForRoute(activeView, activeCategory)}`;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
     }
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) {
-      ogTitle.setAttribute('content', seo.title);
-    }
-    const ogDesc = document.querySelector('meta[property="og:description"]');
-    if (ogDesc) {
-      ogDesc.setAttribute('content', seo.description);
-    }
-  }, [activeView]);
+    canonical.setAttribute('href', canonicalUrl);
+    upsertMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+  }, [activeView, activeCategory]);
 
   const goHome = () => handleNavigate('home', 'all');
 
