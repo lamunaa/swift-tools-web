@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { ToolCategory, ViewId } from '../types/routes';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   activeView: ViewId;
@@ -41,13 +42,14 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-sm border-b border-slate-200">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-element Brand Wordmark */}
+        {/* Zone 1: Brand Logo & Wordmark */}
         <button
           type="button"
           onClick={() => handleNavClick('home', 'all')}
-          className="font-display text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-sm"
+          className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-sm"
         >
-          SwiftTools
+          <BrandLogo className="w-7 h-7" />
+          <span>SwiftTools</span>
         </button>
 
         {/* Zone 2: Concise single-line navigation links */}

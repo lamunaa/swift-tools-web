@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { ToolCategory, ViewId } from '../types/routes';
+import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
   onNavigate: (view: ViewId, category?: ToolCategory) => void;
@@ -15,9 +16,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate('home', 'all')}
-              className="font-display text-lg font-bold tracking-tight text-slate-900"
+              className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap"
             >
-              SwiftTools
+              <BrandLogo className="w-6 h-6" />
+              <span>SwiftTools</span>
             </button>
             <p className="text-sm text-slate-600 leading-relaxed max-w-md">
               Fast, zero-upload browser utilities for everyday writing, image optimization, PDF assembly, and QR code creation.
