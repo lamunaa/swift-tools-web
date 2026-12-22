@@ -77,6 +77,17 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Zone 2: Clean Desktop Navigation */}
         <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-6">
           <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              closeAll();
+              onNavigateHome();
+            }}
+            className={navLinkCls(route.type === 'home')}
+          >
+            Home
+          </a>
+          <a
             href="/all-tools"
             onClick={(e) => {
               e.preventDefault();

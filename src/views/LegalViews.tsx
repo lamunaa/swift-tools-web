@@ -419,8 +419,8 @@ export const CookiesView: React.FC<CookiesViewProps> = ({
               <td className="px-4 py-2.5">Remembers your notice banner selection.</td>
             </tr>
             <tr>
-              <td className="px-4 py-2.5 font-mono text-xs">swifttools_checklist_v1 / todo / planner</td>
-              <td className="px-4 py-2.5">Saves items you create inside productivity planner tools.</td>
+              <td className="px-4 py-2.5 font-mono text-xs">swifttools_checklist_v1, swifttools_todo_v1, swifttools_daily_planner_v1, swifttools_daily_notes_v1, swifttools_study_subjects_v1</td>
+              <td className="px-4 py-2.5">Saves items, notes, and subjects you create inside productivity planner tools strictly on this device.</td>
             </tr>
           </tbody>
         </table>

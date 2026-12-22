@@ -287,7 +287,10 @@ const UrlCodecTool: React.FC<{ mode: 'encode' | 'decode' }> = ({ mode }) => {
           </table>
         </div>
       )}
-      <CopyButton text={output} label="Copy Result" />
+      <div className="flex flex-wrap gap-2">
+        <CopyButton text={output} label="Copy Result" />
+        <ClearButton onClick={() => setInput('')} disabled={!input} />
+      </div>
     </SectionCard>
   );
 };
@@ -351,7 +354,13 @@ const HashGeneratorTool: React.FC = () => {
 
   return (
     <SectionCard className="space-y-4">
-      <div><label className={LABEL_CLS}>Input Text</label><textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} className={TEXTAREA_CLS} /></div>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <label className={LABEL_CLS}>Input Text</label>
+          <ClearButton onClick={() => setText('')} disabled={!text} />
+        </div>
+        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} className={TEXTAREA_CLS} />
+      </div>
       <div className="space-y-3">
         {['SHA-256', 'SHA-512', 'SHA-384', 'SHA-1', 'MD5'].map((alg) => (
           <div key={alg} className="p-3 rounded-lg bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
@@ -393,20 +402,35 @@ const TimestampConverterTool: React.FC = () => {
     return isNaN(d.getTime()) ? null : d;
   }, [dateInput]);
 
+  const resetToNow = () => {
+    const now = new Date();
+    setEpochInput(String(Math.floor(now.getTime() / 1000)));
+    const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    setDateInput(localIso);
+  };
+
   return (
     <SectionCard className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <StatTile label="Current Unix Timestamp (seconds)" value={nowSec} highlight />
         <StatTile label="Current UTC ISO" value={new Date(nowSec * 1000).toISOString()} />
       </div>
+      <div className="flex flex-wrap gap-2">
+        <CopyButton text={String(nowSec)} label="Copy Current Epoch" />
+        <CopyButton text={new Date(nowSec * 1000).toISOString()} label="Copy Current UTC ISO" variant="secondary" />
+        <button type="button" onClick={resetToNow} className={BTN_SECONDARY}>
+          <RefreshCw className="w-4 h-4" /><span>Reset to Now</span>
+        </button>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="space-y-2 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
           <label htmlFor="ts-ep" className={LABEL_CLS}>Unix Epoch → Human Date</label>
           <input id="ts-ep" value={epochInput} onChange={(e) => setEpochInput(e.target.value)} className={`${INPUT_CLS} font-mono`} />
           {parsedFromEpoch ? (
-            <div className="text-xs space-y-1 pt-2 font-mono-tabular text-slate-700 dark:text-slate-300">
+            <div className="text-xs space-y-2 pt-2 font-mono-tabular text-slate-700 dark:text-slate-300">
               <div><strong>UTC:</strong> {parsedFromEpoch.toISOString()}</div>
               <div><strong>Local:</strong> {parsedFromEpoch.toLocaleString()}</div>
+              <CopyButton text={parsedFromEpoch.toISOString()} label="Copy UTC" variant="secondary" className="px-2.5 py-1 text-xs" />
             </div>
           ) : (
             <div className="text-xs text-red-600">Enter a valid Unix timestamp in seconds or milliseconds.</div>
@@ -416,9 +440,10 @@ const TimestampConverterTool: React.FC = () => {
           <label htmlFor="ts-dt" className={LABEL_CLS}>Human Date (Local) → Unix Epoch</label>
           <input id="ts-dt" type="datetime-local" value={dateInput} onChange={(e) => setDateInput(e.target.value)} className={INPUT_CLS} />
           {parsedFromDate && (
-            <div className="text-xs space-y-1 pt-2 font-mono-tabular text-slate-700 dark:text-slate-300">
+            <div className="text-xs space-y-2 pt-2 font-mono-tabular text-slate-700 dark:text-slate-300">
               <div><strong>Seconds:</strong> {Math.floor(parsedFromDate.getTime() / 1000)}</div>
               <div><strong>Milliseconds:</strong> {parsedFromDate.getTime()}</div>
+              <CopyButton text={String(Math.floor(parsedFromDate.getTime() / 1000))} label="Copy Seconds" variant="secondary" className="px-2.5 py-1 text-xs" />
             </div>
           )}
         </div>
@@ -480,6 +505,32 @@ const RegexTesterTool: React.FC = () => {
           )}
         </div>
       </div>
+      {result.matches.length > 0 && (
+        <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-lg max-h-64 overflow-y-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead className="bg-slate-50 dark:bg-slate-800 sticky top-0">
+              <tr>
+                <th className="px-3 py-2 font-semibold">#</th>
+                <th className="px-3 py-2 font-semibold">Match</th>
+                <th className="px-3 py-2 font-semibold">Index</th>
+                <th className="px-3 py-2 font-semibold">Capture Groups</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono">
+              {result.matches.slice(0, 50).map((m, i) => (
+                <tr key={i}>
+                  <td className="px-3 py-2 text-slate-500">{i + 1}</td>
+                  <td className="px-3 py-2 break-all">{m[0] || '(empty)'}</td>
+                  <td className="px-3 py-2 font-mono-tabular">{m.index}</td>
+                  <td className="px-3 py-2 break-all text-slate-600 dark:text-slate-400">
+                    {m.length > 1 ? m.slice(1).map((g, gi) => `$${gi + 1}: ${g ?? 'undefined'}`).join(', ') : '—'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </SectionCard>
   );
 };
@@ -508,7 +559,10 @@ const HtmlEntityTool: React.FC<{ mode: 'encode' | 'decode' }> = ({ mode }) => {
         <textarea rows={7} value={input} onChange={(e) => setInput(e.target.value)} className={`${TEXTAREA_CLS} font-mono text-xs sm:text-sm`} />
         <textarea rows={7} readOnly value={output} className={`${TEXTAREA_CLS} font-mono text-xs sm:text-sm`} />
       </div>
-      <CopyButton text={output} label="Copy Output" />
+      <div className="flex flex-wrap gap-2">
+        <CopyButton text={output} label="Copy Output" />
+        <ClearButton onClick={() => setInput('')} disabled={!input} />
+      </div>
     </SectionCard>
   );
 };
@@ -540,19 +594,28 @@ const JwtDecoderTool: React.FC = () => {
         </div>
       </div>
       <div>
-        <label htmlFor="jwt-in" className={LABEL_CLS}>Paste JWT Token</label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="jwt-in" className={LABEL_CLS}>Paste JWT Token</label>
+          <ClearButton onClick={() => setToken('')} disabled={!token} />
+        </div>
         <textarea id="jwt-in" rows={4} value={token} onChange={(e) => setToken(e.target.value)} className={`${TEXTAREA_CLS} font-mono text-xs`} />
       </div>
       {decoded.error ? (
         <div role="alert" className="p-3 rounded-lg bg-red-50 text-sm text-red-700">{decoded.error}</div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div>
-            <label className={LABEL_CLS}>Header (Decoded)</label>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className={LABEL_CLS}>Header (Decoded)</label>
+              <CopyButton text={JSON.stringify(decoded.header, null, 2)} label="Copy Header" variant="secondary" className="px-2.5 py-1 text-xs" />
+            </div>
             <textarea readOnly rows={8} value={JSON.stringify(decoded.header, null, 2)} className={`${TEXTAREA_CLS} font-mono text-xs`} />
           </div>
-          <div>
-            <label className={LABEL_CLS}>Payload Claims (Decoded)</label>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className={LABEL_CLS}>Payload Claims (Decoded)</label>
+              <CopyButton text={JSON.stringify(decoded.payload, null, 2)} label="Copy Payload" variant="secondary" className="px-2.5 py-1 text-xs" />
+            </div>
             <textarea readOnly rows={8} value={JSON.stringify(decoded.payload, null, 2)} className={`${TEXTAREA_CLS} font-mono text-xs`} />
           </div>
         </div>

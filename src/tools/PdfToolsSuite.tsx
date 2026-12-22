@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { degrees, PDFDocument, PageSizes } from 'pdf-lib';
 import {
+  csvCell,
   downloadBlob,
   downloadTextFile,
   formatBytes,
@@ -1075,10 +1076,10 @@ const PdfPageCounterTool: React.FC = () => {
   const exportCsv = () => {
     const rows = [
       ['Filename', 'Pages', 'Size (Bytes)', 'Size (Formatted)'],
-      ...files.map((f) => [f.name.replace(/"/g, '""'), String(f.pageCount), String(f.size), formatBytes(f.size)]),
+      ...files.map((f) => [f.name, String(f.pageCount), String(f.size), formatBytes(f.size)]),
       ['TOTAL', String(totalPages), String(totalBytes), formatBytes(totalBytes)],
     ];
-    const csv = rows.map((r) => r.map((v) => `"${v}"`).join(',')).join('\n');
+    const csv = rows.map((r) => r.map((v) => csvCell(v)).join(',')).join('\n');
     downloadTextFile(csv, 'pdf-page-counts.csv', 'text/csv;charset=utf-8');
   };
 

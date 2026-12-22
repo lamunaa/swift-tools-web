@@ -45,7 +45,7 @@ function normalizePath(rawPath: string): string {
 
 function parseRoute(pathname: string): AppRoute {
   const norm = normalizePath(pathname);
-  if (norm === '/') return { type: 'home' };
+  if (norm === '/' || norm === '/index.html') return { type: 'home' };
   if (norm === '/all-tools') return { type: 'all-tools' };
   if (norm === '/guides') return { type: 'guides' };
 

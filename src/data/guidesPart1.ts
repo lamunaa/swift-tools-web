@@ -99,7 +99,16 @@ export const GUIDES_PART_1: GuideArticle[] = [
       {
         heading: 'Practical Tips Before Compressing',
         paragraphs: [
-          'If you are building a PDF from photos, resize and compress the images before placing them into the document. After compressing any important PDF, always open the output locally and verify readability before deleting the original.',
+          'If you are building a PDF from photos, resize and compress the images before placing them into the document. After compressing any important PDF, always open the output locally and verify readability—especially fine print, signatures, and tables—before deleting or replacing the original.',
+        ],
+      },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Avoid these issues when shrinking documents for email or upload portals:'],
+        bullets: [
+          'Overwriting your only master copy with a rasterized version that can no longer be searched or highlighted.',
+          'Lowering JPEG quality too aggressively on documents with small numbers, barcodes, or handwritten signatures.',
+          'Running lossless optimization repeatedly expecting further reductions—stream cleanup converges after one pass.',
         ],
       },
     ],
@@ -152,11 +161,24 @@ export const GUIDES_PART_1: GuideArticle[] = [
           'Before emailing a single certificate or invoice bundled inside a multi-page financial statement, extract strictly the page required so unrelated account details are never transmitted.',
         ],
       },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Double-check page numbering before sharing split files:'],
+        bullets: [
+          'Confusing the printed page number inside a report footer with the actual PDF page index (cover pages and tables of contents shift numbers forward).',
+          'Forgetting to check for duplicate or overlapping ranges such as 1-5, 4-8, which may repeat pages unintentionally.',
+          'Leaving the original unedited filename on an extracted subset, making it unclear that pages were removed.',
+        ],
+      },
     ],
     faqs: [
       {
         question: 'Can I extract a single page from a 100-page PDF?',
         answer: 'Yes. Enter just that page number (e.g., 42) and download a clean 1-page PDF.',
+      },
+      {
+        question: 'Does splitting a PDF remove form fields or change orientation?',
+        answer: 'Structural page copying preserves each page’s dimensions, rotation, and visual content, though complex interactive signatures may be invalidated when a signed PDF is altered.',
       },
     ],
     relatedToolIds: ['pdf-splitter', 'pdf-page-extractor', 'pdf-page-counter', 'pdf-merger'],
@@ -190,12 +212,30 @@ export const GUIDES_PART_1: GuideArticle[] = [
         paragraphs: [
           'Crop out distracting desk edges and confirm upright orientation before generating your PDF. Converting upright, well-cropped images produces sharper, more professional packets and saves ink if printed.',
         ],
+        bullets: [
+          'Resize oversized phone photos (e.g., 4000px wide) to 1600–2000px wide if the PDF only needs to be read on screen.',
+          'Order the images carefully before clicking convert so page 1 is always your cover or summary.',
+          'Review every page in your PDF viewer to confirm landscape photos were not squeezed awkwardly onto portrait pages.',
+        ],
+      },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Watch out for these formatting snags:'],
+        bullets: [
+          'Leaving raw 8 MB camera originals unresized, producing an unnecessarily huge PDF that email gateways reject.',
+          'Mixing tall screenshots with wide photos on fixed portrait pages without checking the preview.',
+          'Uploading photos that still contain unintended desk clutter, personal IDs in the background, or upside-down EXIF orientation.',
+        ],
       },
     ],
     faqs: [
       {
         question: 'Which image formats work best for PDF conversion?',
         answer: 'JPEG is compact for scanned documents and photos. PNG works well for screenshots with sharp text. WebP can also be embedded after browser conversion.',
+      },
+      {
+        question: 'What is the difference between A4 and US Letter?',
+        answer: 'A4 measures 210 × 297 mm (slightly taller and narrower). US Letter measures 8.5 × 11 inches (215.9 × 279.4 mm). Pick the paper size standard in the recipient’s country.',
       },
     ],
     relatedToolIds: ['image-to-pdf', 'image-cropper', 'image-compressor', 'pdf-to-image'],
@@ -230,11 +270,24 @@ export const GUIDES_PART_1: GuideArticle[] = [
           'Rename files consistently with ISO dates (e.g., 2026-12-invoice-104.pdf).',
         ],
       },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Small habits prevent confusion when returning to an archive months later:'],
+        bullets: [
+          'Rotating a page only inside a viewer’s temporary menu—the page will reopen sideways for everyone else unless rotation is saved into the PDF itself.',
+          'Publishing client-facing PDFs without checking metadata fields that still hold an internal draft title or former author name.',
+          'Deleting blank pages before confirming whether the document is meant for double-sided printing (duplex packets intentionally use blank backs).',
+        ],
+      },
     ],
     faqs: [
       {
         question: 'Does viewing PDF metadata edit the file?',
         answer: 'No. Inspecting metadata is read-only unless you explicitly choose to strip fields and download a new copy.',
+      },
+      {
+        question: 'Why does my page count look wrong in a multi-file audit?',
+        answer: 'Encrypted PDFs or corrupted files cannot be counted without first unlocking or repairing them. Always check for error rows in batch audits.',
       },
     ],
     relatedToolIds: ['pdf-page-reorder', 'pdf-rotator', 'pdf-page-counter', 'pdf-metadata-viewer'],
@@ -280,11 +333,24 @@ export const GUIDES_PART_1: GuideArticle[] = [
           'Because JPEG cannot store an alpha transparency channel, transparent pixels must be flattened onto a solid background color—typically white. If your design sits on a dark banner, keep it as PNG or WebP.',
         ],
       },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Matching the wrong file type hurts both speed and appearance:'],
+        bullets: [
+          'Exporting full-resolution photographs as PNG, which often produces files 5× to 10× larger than WebP or JPEG with no visible benefit.',
+          'Saving screenshots of crisp text or UI buttons as low-quality JPEG, which creates fuzzy halos ("ringing") around sharp edges.',
+          'Re-saving the same JPEG repeatedly during editing—every lossy save discards a little more detail. Keep a lossless master copy while editing.',
+        ],
+      },
     ],
     faqs: [
       {
         question: 'Is WebP supported by all modern browsers?',
         answer: 'Yes. Current versions of Chrome, Safari, Firefox, and Edge all support WebP natively.',
+      },
+      {
+        question: 'When should I use SVG instead of PNG or WebP?',
+        answer: 'Use SVG for simple logos, geometric icons, and diagrams with flat colors. SVG scales infinitely without blurring and is usually only a few kilobytes.',
       },
     ],
     relatedToolIds: ['image-format-converter', 'image-compressor', 'image-to-base64'],
@@ -319,11 +385,24 @@ export const GUIDES_PART_1: GuideArticle[] = [
           'Dropping quality from 100% to 80% often cuts file weight in half while keeping photographs crisp. Test lower settings (60%–70%) for subtle background textures, and inspect sharp text or faces closely for ringing artifacts.',
         ],
       },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Avoid slowing down pages or degrading key visuals:'],
+        bullets: [
+          'Leaving camera EXIF headers and embedded color thumbnails inside public blog images, adding unnecessary kilobytes and sometimes leaking GPS coordinates.',
+          'Omitting explicit width and height attributes in HTML, which triggers layout shifts (CLS) while images load.',
+          'Lazy-loading the main hero image above the fold—that delays Largest Contentful Paint (LCP) instead of speeding it up.',
+        ],
+      },
     ],
     faqs: [
       {
         question: 'Should I aim for a specific file size target?',
         answer: 'As a general guideline, keep inline article images under 150 KB and main hero banners under 250–350 KB whenever possible.',
+      },
+      {
+        question: 'Does converting PNG to WebP always save space?',
+        answer: 'Almost always for photographs and complex gradients. For very tiny, simple icons, SVG or optimized PNG can occasionally be smaller—compare both outputs.',
       },
     ],
     relatedToolIds: ['image-compressor', 'image-resizer', 'image-metadata-remover', 'data-storage-converter'],
@@ -356,12 +435,33 @@ export const GUIDES_PART_1: GuideArticle[] = [
           'Does it contain crisp interface text or require exact pixels? Use PNG or lossless WebP.',
           'Is it a real photograph with natural gradients? Use WebP (web) or JPEG (email/print).',
         ],
+        table: {
+          headers: ['Example Asset', 'Best Format', 'Fallback Option'],
+          rows: [
+            ['Company logo or UI icon', 'SVG', 'Transparent PNG'],
+            ['Product photo on a blog', 'WebP (80%)', 'JPEG (82%)'],
+            ['Software screenshot with small text', 'PNG', 'Lossless WebP'],
+            ['Email newsletter header', 'JPEG or PNG', 'JPEG (universal email clients)'],
+          ],
+        },
+      },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Watch out for compatibility and bloat pitfalls:'],
+        bullets: [
+          'Sending WebP images to older desktop email clients or legacy printing services that still expect JPEG or PNG.',
+          'Embedding huge raster photos inside an SVG wrapper—that keeps the large file size without making the photo vector-scalable.',
+        ],
       },
     ],
     faqs: [
       {
         question: 'Why are PNG photos so much larger than JPEG photos?',
         answer: 'Lossless PNG preserves every tiny grain and sensor noise fluctuation in a photograph, whereas JPEG discards imperceptible variations.',
+      },
+      {
+        question: 'Can I convert a JPEG logo into a true vector SVG automatically?',
+        answer: 'Renaming or wrapping a JPEG inside SVG does not make it a vector. True SVG paths require either exporting from a vector design tool or redrawing the shapes.',
       },
     ],
     relatedToolIds: ['image-format-converter', 'favicon-generator', 'color-palette-generator'],
@@ -396,11 +496,24 @@ export const GUIDES_PART_1: GuideArticle[] = [
           'Aspect ratio is the proportional relationship between width and height, such as 16:9 for YouTube thumbnails or 1:1 for square avatars. Changing width and height independently without respecting aspect ratio stretches or squashes subjects.',
         ],
       },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Avoid these misunderstandings when preparing images for web or print:'],
+        bullets: [
+          'Changing the DPI label from 72 to 300 without increasing pixel dimensions—that does not add sharpness to a blurry photo.',
+          'Measuring print quality in megapixels alone without dividing by the physical print inches (e.g., 3000 px ÷ 10 in = 300 DPI).',
+          'Forgetting 2× displays on phones: a card displayed at 400 CSS pixels wide looks sharper on Retina screens with an 800 px asset.',
+        ],
+      },
     ],
     faqs: [
       {
         question: 'Can enlarging a small image add real missing detail?',
         answer: 'No. Upscaling a low-resolution photo via standard browser resizing interpolates pixels smoothly but cannot recover true detail that was never captured.',
+      },
+      {
+        question: 'What DPI should I use for standard print flyers?',
+        answer: 'Aim for 300 DPI at the final physical print size (for example, a 4 × 6 inch print needs 1200 × 1800 pixels). Large banners viewed from far away often print cleanly at 100–150 DPI.',
       },
     ],
     relatedToolIds: ['image-metadata-viewer', 'image-resizer', 'ratio-calculator', 'favicon-generator'],
@@ -434,12 +547,30 @@ export const GUIDES_PART_1: GuideArticle[] = [
         paragraphs: [
           'Use Cover/Crop mode when you can afford to trim outer edges for a full-bleed banner. Use Contain/Pad mode for product photos or logos where every pixel of the subject must remain visible.',
         ],
+        bullets: [
+          'Check the original dimensions and lock the aspect ratio before typing a new width or height.',
+          'If you need a new shape (such as square 1:1 from landscape 16:9), crop around the subject first, then resize to target pixels.',
+          'Save the resized output as a new file so your original master photo remains untouched.',
+        ],
+      },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Prevent warped visuals and blurry thumbnails:'],
+        bullets: [
+          'Turning off aspect-ratio lock to hit exact platform pixel dimensions—always crop or pad instead.',
+          'Enlarging a tiny 300 px thumbnail up to 1920 px wide, which produces blocky or soft edges.',
+          'Using transparent padding when exporting to JPEG—transparent margins turn solid black or white unless you choose a deliberate background color.',
+        ],
       },
     ],
     faqs: [
       {
         question: 'What is the formula to keep aspect ratio when resizing?',
         answer: 'New Height = New Width × (Original Height ÷ Original Width).',
+      },
+      {
+        question: 'When is Contain mode better than Cover mode?',
+        answer: 'Use Contain mode for logos, book covers, charts, and screenshots where cropping even a few pixels would cut off text or important details.',
       },
     ],
     relatedToolIds: ['image-resizer', 'image-cropper', 'social-media-resizer', 'ratio-calculator'],
@@ -479,11 +610,24 @@ export const GUIDES_PART_1: GuideArticle[] = [
           ],
         },
       },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Keep social graphics crisp across mobile and desktop apps:'],
+        bullets: [
+          'Placing headlines, logos, or URLs right at the top or bottom of a Story/Reel where app buttons and captions cover them.',
+          'Re-uploading the same JPEG across multiple networks repeatedly—each platform recompresses uploaded files, amplifying artifacts.',
+          'Using tiny font sizes on 1280 × 720 YouTube thumbnails that become unreadable when shrunk down inside mobile feed previews.',
+        ],
+      },
     ],
     faqs: [
       {
         question: 'Why does YouTube Channel Art need 2560 × 1440 pixels?',
         answer: 'Television screens display the full banner width, while mobile and desktop viewports crop to a centered horizontal safe area.',
+      },
+      {
+        question: 'Should I export social images as PNG or JPG?',
+        answer: 'Use high-quality PNG for graphics with flat colors, sharp text, or logos. Use JPG (around 88–92% quality) for full-bleed photography.',
       },
     ],
     relatedToolIds: ['social-media-resizer', 'image-cropper', 'image-compressor'],
@@ -520,11 +664,24 @@ export const GUIDES_PART_1: GuideArticle[] = [
           'Em-dashes without spaces (word—word), URLs, bullet symbols, and standalone numbers may be treated differently between Microsoft Word, Google Docs, and Markdown processors. For strict deadlines, stay 2–3% comfortably inside the limit.',
         ],
       },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Keep counts accurate for academic or publishing submissions:'],
+        bullets: [
+          'Pasting headers, footnotes, or reference lists into a word counter when your assignment excludes bibliography text.',
+          'Writing to the exact maximum word limit (e.g., 500/500 words) without checking the official submission portal’s counter.',
+          'Assuming character count and word count scale identically—technical jargon inflates characters much faster than words.',
+        ],
+      },
     ],
     faqs: [
       {
         question: 'Are contractions like "don’t" counted as one word or two?',
         answer: 'In standard English word counting, contractions count as one word.',
+      },
+      {
+        question: 'How is reading time estimated from word count?',
+        answer: 'Most web calculators divide total words by 200 WPM for silent reading and around 130 WPM for comfortable speaking aloud.',
       },
     ],
     relatedToolIds: ['word-counter', 'reading-time-calculator', 'text-statistics-analyzer'],
@@ -565,11 +722,24 @@ export const GUIDES_PART_1: GuideArticle[] = [
           'Check sentence variation—mix short punchy statements with medium explanatory ones.',
         ],
       },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Do not chase a readability number at the expense of meaning:'],
+        bullets: [
+          'Removing accurate technical terms just to push a Flesch score up—define necessary terms briefly instead.',
+          'Cutting every sentence to 6–8 words, which creates robotic, choppy prose.',
+          'Relying on English readability formulas for non-English text where syllable heuristics do not apply.',
+        ],
+      },
     ],
     faqs: [
       {
         question: 'Is a higher Flesch score always better?',
         answer: 'Not necessarily. Technical documentation and legal notices require precise terms with more syllables. Match readability to your audience.',
+      },
+      {
+        question: 'What does a Flesch-Kincaid Grade Level of 8 mean?',
+        answer: 'It indicates sentence length and word complexity roughly comparable to US eighth-grade reading materials—a common clarity benchmark for general web writing.',
       },
     ],
     relatedToolIds: ['readability-calculator', 'sentence-counter', 'word-counter'],
@@ -603,12 +773,33 @@ export const GUIDES_PART_1: GuideArticle[] = [
         paragraphs: [
           'Under AP/Chicago Title Case guidelines, capitalize the first word, last word, and principal nouns/verbs/adjectives while leaving short articles and prepositions (a, an, the, of, in, to, for) lowercase unless they open or close the title.',
         ],
+        table: {
+          headers: ['Weak Headline', 'Clearer Alternative'],
+          rows: [
+            ['PDF Stuff You Should Know', 'How to Merge Multiple PDF Files Without Losing Quality'],
+            ['Amazing Secret Speed Hack!!', 'How to Compress Images for Faster Websites'],
+            ['json guide', 'What Is JSON? Syntax Rules, Data Types, and Examples'],
+          ],
+        },
+      },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Avoid habits that weaken trust or search snippets:'],
+        bullets: [
+          'Mixing Title Case and Sentence case randomly across neighboring cards or subheadings.',
+          'Stuffing repetitive keywords into a title until it reads unnaturally.',
+          'Making promises in the headline that the article body does not actually answer.',
+        ],
       },
     ],
     faqs: [
       {
         question: 'How long should an SEO page title be?',
         answer: 'Keep most page titles around 50–60 characters so search engines rarely truncate the ending.',
+      },
+      {
+        question: 'Should URL slugs match the exact headline?',
+        answer: 'Keep slugs shorter and descriptive by removing filler words and punctuation (for example, /how-to-compress-images).',
       },
     ],
     relatedToolIds: ['case-converter', 'slug-generator', 'character-counter', 'text-case-templates'],
@@ -645,11 +836,24 @@ export const GUIDES_PART_1: GuideArticle[] = [
           ],
         },
       },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Small surprises affect how your copy renders or bills:'],
+        bullets: [
+          'Assuming wide letters like "W" or "M" fit the same width as "i" or "l" in search results—Google crops titles by pixel width, not strictly character count.',
+          'Counting visible characters without accounting for spaces, line breaks, and URLs.',
+          'Pasting curly smart quotes or emojis into SMS alerts without realizing they can double or triple segment billing.',
+        ],
+      },
     ],
     faqs: [
       {
         question: 'Why does adding an emoji cut an SMS limit from 160 to 70 characters?',
         answer: 'Emojis switch SMS encoding from 7-bit GSM-7 to 16-bit UCS-2, halving the characters that fit inside one segment.',
+      },
+      {
+        question: 'Do line breaks count as characters?',
+        answer: 'Yes. Standard Unix line breaks (LF) count as 1 character; Windows line endings (CRLF) count as 2 characters in raw byte/character measurements.',
       },
     ],
     relatedToolIds: ['character-counter', 'word-counter', 'slug-generator'],
@@ -676,12 +880,32 @@ export const GUIDES_PART_1: GuideArticle[] = [
         paragraphs: [
           'Before checking for duplicates, normalize line endings and trim leading/trailing spaces so "apple " and "apple" match properly. Then toggle case-sensitivity depending on whether exact casing matters (e.g., Unix file paths vs. email lists).',
         ],
+        bullets: [
+          'Paste your raw list with one entry per line into the Duplicate Line Remover.',
+          'Enable "Trim whitespace before comparing" to catch invisible spaces copied from spreadsheets or PDFs.',
+          'Keep case-insensitive matching on for emails, domains, and SEO keyword lists; turn it on only for case-sensitive identifiers.',
+          'Review the "Duplicates Removed" count and optionally sort the final list alphabetically in the Text Sorter.',
+        ],
+        codeExample: 'Input:\n  Alex@example.com\n  alex@example.com \n  sam@example.com\n\nOutput (trimmed, case-insensitive):\n  Alex@example.com\n  sam@example.com',
+      },
+      {
+        heading: 'Common Mistakes to Avoid',
+        paragraphs: ['Double-check before pasting cleaned lists back into production systems:'],
+        bullets: [
+          'Leaving case-sensitive mode enabled when deduplicating email addresses, which lets "User@Site.com" and "user@site.com" both survive.',
+          'Removing blank lines blindly when blank lines intentionally separate grouped sections.',
+          'Forgetting to keep a copy of the original raw list if you ever need to audit which entries appeared most often.',
+        ],
       },
     ],
     faqs: [
       {
         question: 'Does deduplication preserve the first occurrence order?',
         answer: 'Yes. Keeping the first occurrence preserves natural order unless you explicitly turn on alphabetical sorting.',
+      },
+      {
+        question: 'How do I remove duplicates from a comma-separated string?',
+        answer: 'First replace commas (and optional spaces) with line breaks using Find and Replace (or enable Regex with \\n in the replacement field), then deduplicate the lines.',
       },
     ],
     relatedToolIds: ['duplicate-line-remover', 'text-sorter', 'text-cleaner', 'remove-extra-spaces'],

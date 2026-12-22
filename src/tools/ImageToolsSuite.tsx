@@ -21,9 +21,14 @@ interface LoadedImage {
   height: number;
 }
 
+const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
+
 async function loadImageFile(file: File): Promise<LoadedImage> {
   if (!file.type.startsWith('image/')) {
     throw new Error('Please choose a valid image file (JPG, PNG, WebP, or SVG).');
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    throw new Error(`This image is ${formatBytes(file.size)}. Please choose a file smaller than 50 MB to keep your browser responsive.`);
   }
   const url = URL.createObjectURL(file);
   try {
@@ -315,23 +320,28 @@ const ImageResizerTool: React.FC = () => {
 
   const download = async () => {
     if (!img) return;
-    const el = new Image();
-    el.src = img.url;
-    await el.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.imageSmoothingQuality = 'high';
-    if (format === 'image/jpeg') {
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, width, height);
+    setError(null);
+    try {
+      const el = new Image();
+      el.src = img.url;
+      await el.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.imageSmoothingQuality = 'high';
+      if (format === 'image/jpeg') {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+      }
+      ctx.drawImage(el, 0, 0, width, height);
+      const blob = await canvasToBlob(canvas, format, 0.92);
+      const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
+      downloadBlob(blob, `${safeBaseName(img.file.name)}-${width}x${height}.${ext}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to export resized image.');
     }
-    ctx.drawImage(el, 0, 0, width, height);
-    const blob = await canvasToBlob(canvas, format, 0.92);
-    const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
-    downloadBlob(blob, `${safeBaseName(img.file.name)}-${width}x${height}.${ext}`);
   };
 
   return (
@@ -371,14 +381,20 @@ const ImageCropperTool: React.FC = () => {
   const [w, setW] = useState(100);
   const [h, setH] = useState(100);
   const [aspect, setAspect] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const previewRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url); }, [img]);
 
   const handleFiles = async (list: FileList) => {
-    const loaded = await loadImageFile(list[0]);
-    setImg(loaded);
-    setX(0); setY(0); setW(loaded.width); setH(loaded.height); setAspect(null);
+    setError(null);
+    try {
+      const loaded = await loadImageFile(list[0]);
+      setImg(loaded);
+      setX(0); setY(0); setW(loaded.width); setH(loaded.height); setAspect(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invalid image file.');
+    }
   };
 
   const applyAspect = (ratio: number | null) => {
@@ -415,6 +431,7 @@ const ImageCropperTool: React.FC = () => {
   return (
     <SectionCard className="space-y-5">
       <FileDropzone accept="image/*" title="Drop an image to crop" subtitle="Pick an aspect ratio preset or adjust exact X, Y, Width, and Height." buttonLabel="Choose Image" onFiles={handleFiles} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
       {img && (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
@@ -456,32 +473,48 @@ const ImageFormatConverterTool: React.FC = () => {
   const [format, setFormat] = useState<'image/png' | 'image/jpeg' | 'image/webp'>('image/png');
   const [bg, setBg] = useState('#FFFFFF');
   const [quality, setQuality] = useState(90);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url); }, [img]);
 
+  const handleFiles = async (list: FileList) => {
+    setError(null);
+    try {
+      setImg(await loadImageFile(list[0]));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invalid image file.');
+    }
+  };
+
   const convert = async () => {
     if (!img) return;
-    const el = new Image();
-    el.src = img.url;
-    await el.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = img.width;
-    canvas.height = img.height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    if (format === 'image/jpeg') {
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    setError(null);
+    try {
+      const el = new Image();
+      el.src = img.url;
+      await el.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (format === 'image/jpeg') {
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(el, 0, 0);
+      const blob = await canvasToBlob(canvas, format, quality / 100);
+      const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
+      downloadBlob(blob, `${safeBaseName(img.file.name)}.${ext}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Image conversion failed.');
     }
-    ctx.drawImage(el, 0, 0);
-    const blob = await canvasToBlob(canvas, format, quality / 100);
-    const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
-    downloadBlob(blob, `${safeBaseName(img.file.name)}.${ext}`);
   };
 
   return (
     <SectionCard className="space-y-5">
-      <FileDropzone accept="image/jpeg,image/png,image/webp,image/svg+xml" title="Drop JPG, PNG, WebP, or SVG to convert" subtitle="Exports raster PNG, JPG, or WebP safely inside your browser." buttonLabel="Choose Image" onFiles={async (l) => setImg(await loadImageFile(l[0]))} />
+      <FileDropzone accept="image/jpeg,image/png,image/webp,image/svg+xml" title="Drop JPG, PNG, WebP, or SVG to convert" subtitle="Exports raster PNG, JPG, or WebP safely inside your browser." buttonLabel="Choose Image" onFiles={handleFiles} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
       {img && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -517,15 +550,26 @@ const ImageToBase64Tool: React.FC = () => {
   const [dataUri, setDataUri] = useState('');
   const [mode, setMode] = useState<'uri' | 'raw' | 'img' | 'css'>('uri');
   const [meta, setMeta] = useState<{ name: string; size: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const load = (list: FileList) => {
+    setError(null);
     const file = list[0];
-    if (!file || !file.type.startsWith('image/')) return;
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError('Please choose a valid image file (JPG, PNG, WebP, or SVG).');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError(`This image is ${formatBytes(file.size)}. Please choose a file smaller than 50 MB.`);
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       setDataUri(String(reader.result || ''));
       setMeta({ name: file.name, size: file.size });
     };
+    reader.onerror = () => setError('Could not read the selected image file.');
     reader.readAsDataURL(file);
   };
 
@@ -542,6 +586,7 @@ const ImageToBase64Tool: React.FC = () => {
   return (
     <SectionCard className="space-y-5">
       <FileDropzone accept="image/*" title="Drop an image to encode as Base64" subtitle="Generates Data URI, raw Base64, HTML img tag, or CSS background snippet." buttonLabel="Choose Image" onFiles={load} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
       {dataUri && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -569,8 +614,25 @@ const ImageToBase64Tool: React.FC = () => {
 const Base64ToImageTool: React.FC = () => {
   const [input, setInput] = useState('');
   const [mime, setMime] = useState('image/png');
+  const [imgError, setImgError] = useState(false);
+
   const trimmed = input.trim();
+  const dataUriMatch = trimmed.match(/^data:(image\/[a-zA-Z0-9+.-]+);/);
+  const resolvedMime = dataUriMatch ? dataUriMatch[1].toLowerCase() : mime;
+  const ext = resolvedMime.includes('jpeg') || resolvedMime.includes('jpg')
+    ? 'jpg'
+    : resolvedMime.includes('webp')
+    ? 'webp'
+    : resolvedMime.includes('svg')
+    ? 'svg'
+    : resolvedMime.includes('gif')
+    ? 'gif'
+    : 'png';
   const src = !trimmed ? '' : trimmed.startsWith('data:image/') ? trimmed : `data:${mime};base64,${trimmed.replace(/\s+/g, '')}`;
+
+  useEffect(() => {
+    setImgError(false);
+  }, [src]);
 
   return (
     <SectionCard className="space-y-4">
@@ -587,12 +649,24 @@ const Base64ToImageTool: React.FC = () => {
       </div>
       {src && (
         <div className="space-y-3">
-          <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-[#F8FAFC] dark:bg-slate-800/50 text-center">
-            <img src={src} alt="Decoded preview" className="max-h-72 mx-auto rounded object-contain" />
-          </div>
+          {imgError ? (
+            <div role="alert" className="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300">
+              Invalid Base64 image data. Check that the string is complete, uses valid Base64 characters, and matches the selected MIME type.
+            </div>
+          ) : (
+            <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-[#F8FAFC] dark:bg-slate-800/50 text-center">
+              <img
+                src={src}
+                alt="Decoded preview"
+                onError={() => setImgError(true)}
+                onLoad={() => setImgError(false)}
+                className="max-h-72 mx-auto rounded object-contain"
+              />
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => downloadDataUrl(src, 'decoded-image.png')} className={BTN_PRIMARY}>
-              <Download className="w-4 h-4" /><span>Download Image</span>
+            <button type="button" disabled={imgError} onClick={() => downloadDataUrl(src, `decoded-image.${ext}`)} className={BTN_PRIMARY}>
+              <Download className="w-4 h-4" /><span>Download {ext.toUpperCase()}</span>
             </button>
             <ClearButton onClick={() => setInput('')} />
           </div>
@@ -607,9 +681,19 @@ const ImageColorPickerTool: React.FC = () => {
   const [img, setImg] = useState<LoadedImage | null>(null);
   const [hex, setHex] = useState('#2563EB');
   const [history, setHistory] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url); }, [img]);
+
+  const handleFiles = async (list: FileList) => {
+    setError(null);
+    try {
+      setImg(await loadImageFile(list[0]));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invalid image file.');
+    }
+  };
 
   useEffect(() => {
     if (!img || !canvasRef.current) return;
@@ -642,10 +726,14 @@ const ImageColorPickerTool: React.FC = () => {
 
   return (
     <SectionCard className="space-y-5">
-      <FileDropzone accept="image/*" title="Drop an image to sample colors" subtitle="Click anywhere on the image canvas to inspect exact HEX, RGB, and HSL values." buttonLabel="Choose Image" onFiles={async (l) => setImg(await loadImageFile(l[0]))} />
+      <FileDropzone accept="image/*" title="Drop an image to sample colors" subtitle="Click anywhere on the image canvas to inspect exact HEX, RGB, and HSL values." buttonLabel="Choose Image" onFiles={handleFiles} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
       {img && (
-        <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-2 bg-[#F8FAFC] dark:bg-slate-800/50 text-center">
-          <canvas ref={canvasRef} onClick={pick} className="max-h-96 max-w-full mx-auto rounded cursor-crosshair" />
+        <div className="space-y-3">
+          <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-2 bg-[#F8FAFC] dark:bg-slate-800/50 text-center">
+            <canvas ref={canvasRef} onClick={pick} className="max-h-96 max-w-full mx-auto rounded cursor-crosshair" />
+          </div>
+          <ClearButton onClick={() => setImg(null)} />
         </div>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
@@ -677,6 +765,7 @@ const ColorPaletteGeneratorTool: React.FC = () => {
   const [base, setBase] = useState('#2563EB');
   const [mode, setMode] = useState<'analogous' | 'complementary' | 'triadic' | 'monochromatic'>('analogous');
   const [extracted, setExtracted] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   const rgb = hexToRgbValues(base) || { r: 37, g: 99, b: 235 };
   const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
@@ -700,27 +789,34 @@ const ColorPaletteGeneratorTool: React.FC = () => {
   const cssVars = `:root {\n${palette.map((c, i) => `  --color-${i + 1}: ${c};`).join('\n')}\n}`;
 
   const extractFromImage = async (list: FileList) => {
-    const loaded = await loadImageFile(list[0]);
-    const el = new Image();
-    el.src = loaded.url;
-    await el.decode();
-    const c = document.createElement('canvas');
-    c.width = 48; c.height = 48;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    ctx.drawImage(el, 0, 0, 48, 48);
-    const data = ctx.getImageData(0, 0, 48, 48).data;
-    const buckets: Record<string, number> = {};
-    for (let i = 0; i < data.length; i += 4) {
-      const r = Math.round(data[i] / 32) * 32;
-      const g = Math.round(data[i + 1] / 32) * 32;
-      const b = Math.round(data[i + 2] / 32) * 32;
-      const key = rgbToHexValue(r, g, b);
-      buckets[key] = (buckets[key] || 0) + 1;
+    setError(null);
+    let loaded: LoadedImage | null = null;
+    try {
+      loaded = await loadImageFile(list[0]);
+      const el = new Image();
+      el.src = loaded.url;
+      await el.decode();
+      const c = document.createElement('canvas');
+      c.width = 48; c.height = 48;
+      const ctx = c.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(el, 0, 0, 48, 48);
+      const data = ctx.getImageData(0, 0, 48, 48).data;
+      const buckets: Record<string, number> = {};
+      for (let i = 0; i < data.length; i += 4) {
+        const r = Math.round(data[i] / 32) * 32;
+        const g = Math.round(data[i + 1] / 32) * 32;
+        const b = Math.round(data[i + 2] / 32) * 32;
+        const key = rgbToHexValue(r, g, b);
+        buckets[key] = (buckets[key] || 0) + 1;
+      }
+      const top = Object.entries(buckets).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k);
+      setExtracted(top);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not extract colors from this image.');
+    } finally {
+      if (loaded) URL.revokeObjectURL(loaded.url);
     }
-    const top = Object.entries(buckets).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k);
-    setExtracted(top);
-    URL.revokeObjectURL(loaded.url);
   };
 
   return (
@@ -760,6 +856,7 @@ const ColorPaletteGeneratorTool: React.FC = () => {
       </div>
 
       <FileDropzone accept="image/*" title="Or extract dominant colors from an image" subtitle="Samples colors locally on canvas to generate a 5-swatch palette." buttonLabel="Upload Image" onFiles={extractFromImage} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
 
       <div className="space-y-2">
         <label className={LABEL_CLS}>CSS Custom Properties</label>
@@ -837,27 +934,33 @@ const FAVICON_SIZES = [16, 32, 48, 96, 180, 192];
 const FaviconGeneratorTool: React.FC = () => {
   const [img, setImg] = useState<LoadedImage | null>(null);
   const [outputs, setOutputs] = useState<{ size: number; url: string }[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url); }, [img]);
 
   const generate = async (list: FileList) => {
-    const loaded = await loadImageFile(list[0]);
-    setImg(loaded);
-    const el = new Image();
-    el.src = loaded.url;
-    await el.decode();
-    const minDim = Math.min(loaded.width, loaded.height);
-    const sx = (loaded.width - minDim) / 2;
-    const sy = (loaded.height - minDim) / 2;
+    setError(null);
+    try {
+      const loaded = await loadImageFile(list[0]);
+      setImg(loaded);
+      const el = new Image();
+      el.src = loaded.url;
+      await el.decode();
+      const minDim = Math.min(loaded.width, loaded.height);
+      const sx = (loaded.width - minDim) / 2;
+      const sy = (loaded.height - minDim) / 2;
 
-    const generated = FAVICON_SIZES.map((size) => {
-      const c = document.createElement('canvas');
-      c.width = size; c.height = size;
-      const ctx = c.getContext('2d');
-      ctx?.drawImage(el, sx, sy, minDim, minDim, 0, 0, size, size);
-      return { size, url: c.toDataURL('image/png') };
-    });
-    setOutputs(generated);
+      const generated = FAVICON_SIZES.map((size) => {
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        ctx?.drawImage(el, sx, sy, minDim, minDim, 0, 0, size, size);
+        return { size, url: c.toDataURL('image/png') };
+      });
+      setOutputs(generated);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to generate favicons from this image.');
+    }
   };
 
   const snippet = `<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />\n<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />\n<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />`;
@@ -865,6 +968,7 @@ const FaviconGeneratorTool: React.FC = () => {
   return (
     <SectionCard className="space-y-5">
       <FileDropzone accept="image/*" title="Drop a square logo to generate favicons" subtitle="Creates crisp 16, 32, 48, 96, 180 (Apple Touch), and 192px PNG icons." buttonLabel="Choose Logo Image" onFiles={generate} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
       {outputs.length > 0 && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
@@ -883,7 +987,10 @@ const FaviconGeneratorTool: React.FC = () => {
           <div>
             <label className={LABEL_CLS}>HTML &lt;head&gt; Snippet</label>
             <textarea readOnly rows={4} value={snippet} className={`${TEXTAREA_CLS} font-mono text-xs`} />
-            <div className="mt-2"><CopyButton text={snippet} label="Copy HTML Tags" /></div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <CopyButton text={snippet} label="Copy HTML Tags" />
+              <ClearButton onClick={() => { setImg(null); setOutputs([]); }} />
+            </div>
           </div>
         </div>
       )}
@@ -908,9 +1015,19 @@ const SocialMediaResizerTool: React.FC = () => {
   const [targetH, setTargetH] = useState(1080);
   const [fit, setFit] = useState<'cover' | 'contain'>('cover');
   const [bg, setBg] = useState('#0F172A');
+  const [error, setError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url); }, [img]);
+
+  const handleFiles = async (list: FileList) => {
+    setError(null);
+    try {
+      setImg(await loadImageFile(list[0]));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invalid image file.');
+    }
+  };
 
   useEffect(() => {
     if (!img || !canvasRef.current) return;
@@ -941,7 +1058,8 @@ const SocialMediaResizerTool: React.FC = () => {
 
   return (
     <SectionCard className="space-y-5">
-      <FileDropzone accept="image/*" title="Drop an image to resize for social media" subtitle="Includes presets for Instagram, YouTube, Facebook, LinkedIn, Pinterest, plus custom sizes." buttonLabel="Choose Image" onFiles={async (l) => setImg(await loadImageFile(l[0]))} />
+      <FileDropzone accept="image/*" title="Drop an image to resize for social media" subtitle="Includes presets for Instagram, YouTube, Facebook, LinkedIn, Pinterest, plus custom sizes." buttonLabel="Choose Image" onFiles={handleFiles} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
       <div className="flex flex-wrap gap-2">
         {SOCIAL_PRESETS.map((p) => (
           <button
@@ -979,55 +1097,65 @@ const SocialMediaResizerTool: React.FC = () => {
 const ImageMetadataViewerTool: React.FC = () => {
   const [rows, setRows] = useState<{ label: string; value: string }[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
   const inspect = async (list: FileList) => {
+    setError(null);
     const file = list[0];
     if (!file) return;
-    const loaded = await loadImageFile(file);
-    setPreviewUrl(loaded.url);
-    const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
-    const g = gcd(loaded.width, loaded.height);
-    const basic = [
-      { label: 'Filename', value: file.name },
-      { label: 'MIME Type', value: file.type || 'Unknown' },
-      { label: 'File Size', value: `${formatBytes(file.size)} (${file.size.toLocaleString()} bytes)` },
-      { label: 'Dimensions', value: `${loaded.width} × ${loaded.height} px` },
-      { label: 'Megapixels', value: `${((loaded.width * loaded.height) / 1_000_000).toFixed(2)} MP` },
-      { label: 'Aspect Ratio', value: `${loaded.width / g}:${loaded.height / g} (${(loaded.width / loaded.height).toFixed(2)})` },
-      { label: 'Last Modified', value: new Date(file.lastModified).toISOString() },
-    ];
-    let exif: { label: string; value: string }[] = [];
-    if (file.type === 'image/jpeg') {
-      const buf = await file.arrayBuffer();
-      exif = parseJpegExif(buf);
+    try {
+      const loaded = await loadImageFile(file);
+      setPreviewUrl(loaded.url);
+      const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+      const g = gcd(loaded.width, loaded.height);
+      const basic = [
+        { label: 'Filename', value: file.name },
+        { label: 'MIME Type', value: file.type || 'Unknown' },
+        { label: 'File Size', value: `${formatBytes(file.size)} (${file.size.toLocaleString()} bytes)` },
+        { label: 'Dimensions', value: `${loaded.width} × ${loaded.height} px` },
+        { label: 'Megapixels', value: `${((loaded.width * loaded.height) / 1_000_000).toFixed(2)} MP` },
+        { label: 'Aspect Ratio', value: `${loaded.width / g}:${loaded.height / g} (${(loaded.width / loaded.height).toFixed(2)})` },
+        { label: 'Last Modified', value: new Date(file.lastModified).toISOString() },
+      ];
+      let exif: { label: string; value: string }[] = [];
+      if (file.type === 'image/jpeg') {
+        const buf = await file.arrayBuffer();
+        exif = parseJpegExif(buf);
+      }
+      setRows([...basic, ...(exif.length > 0 ? exif : [{ label: 'EXIF Tags', value: 'No standard JPEG EXIF tags detected in this file.' }])]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to inspect image metadata.');
     }
-    setRows([...basic, ...(exif.length > 0 ? exif : [{ label: 'EXIF Tags', value: 'No standard JPEG EXIF tags detected in this file.' }])]);
   };
 
   return (
     <SectionCard className="space-y-5">
       <FileDropzone accept="image/*" title="Drop an image to inspect dimensions & EXIF metadata" subtitle="Checks file info and standard JPEG EXIF tags locally in your browser." buttonLabel="Choose Image" onFiles={inspect} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
       {rows.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-          {previewUrl && (
-            <div className="md:col-span-4 border border-slate-200 dark:border-slate-700 rounded-lg p-2 bg-[#F8FAFC] dark:bg-slate-800/50">
-              <img src={previewUrl} alt="Inspected image" className="w-full max-h-60 object-contain rounded" />
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+            {previewUrl && (
+              <div className="md:col-span-4 border border-slate-200 dark:border-slate-700 rounded-lg p-2 bg-[#F8FAFC] dark:bg-slate-800/50">
+                <img src={previewUrl} alt="Inspected image" className="w-full max-h-60 object-contain rounded" />
+              </div>
+            )}
+            <div className="md:col-span-8 overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-lg">
+              <table className="w-full text-left border-collapse text-sm">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {rows.map((r) => (
+                    <tr key={r.label}>
+                      <th className="px-4 py-2.5 w-40 font-semibold bg-slate-50 dark:bg-slate-800/70">{r.label}</th>
+                      <td className="px-4 py-2.5 font-mono-tabular break-all">{r.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          )}
-          <div className="md:col-span-8 overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-lg">
-            <table className="w-full text-left border-collapse text-sm">
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {rows.map((r) => (
-                  <tr key={r.label}>
-                    <th className="px-4 py-2.5 w-40 font-semibold bg-slate-50 dark:bg-slate-800/70">{r.label}</th>
-                    <td className="px-4 py-2.5 font-mono-tabular break-all">{r.value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
+          <ClearButton onClick={() => { setRows([]); setPreviewUrl(null); }} />
         </div>
       )}
     </SectionCard>
@@ -1038,23 +1166,29 @@ const ImageMetadataViewerTool: React.FC = () => {
 const ImageMetadataRemoverTool: React.FC = () => {
   const [img, setImg] = useState<LoadedImage | null>(null);
   const [cleanBlob, setCleanBlob] = useState<Blob | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url); }, [img]);
 
   const handleFiles = async (list: FileList) => {
-    const loaded = await loadImageFile(list[0]);
-    setImg(loaded);
-    const el = new Image();
-    el.src = loaded.url;
-    await el.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = loaded.width;
-    canvas.height = loaded.height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const mime = loaded.file.type === 'image/jpeg' ? 'image/jpeg' : loaded.file.type === 'image/webp' ? 'image/webp' : 'image/png';
-    ctx.drawImage(el, 0, 0);
-    setCleanBlob(await canvasToBlob(canvas, mime, 0.94));
+    setError(null);
+    try {
+      const loaded = await loadImageFile(list[0]);
+      setImg(loaded);
+      const el = new Image();
+      el.src = loaded.url;
+      await el.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = loaded.width;
+      canvas.height = loaded.height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const mime = loaded.file.type === 'image/jpeg' ? 'image/jpeg' : loaded.file.type === 'image/webp' ? 'image/webp' : 'image/png';
+      ctx.drawImage(el, 0, 0);
+      setCleanBlob(await canvasToBlob(canvas, mime, 0.94));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to strip metadata from this image.');
+    }
   };
 
   const ext = cleanBlob?.type === 'image/jpeg' ? 'jpg' : cleanBlob?.type === 'image/webp' ? 'webp' : 'png';
@@ -1062,6 +1196,7 @@ const ImageMetadataRemoverTool: React.FC = () => {
   return (
     <SectionCard className="space-y-5">
       <FileDropzone accept="image/*" title="Drop a photo to strip EXIF, GPS, and camera metadata" subtitle="Re-encodes raw pixels onto a clean canvas so embedded metadata headers are dropped." buttonLabel="Choose Image" onFiles={handleFiles} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
       {img && cleanBlob && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -1093,9 +1228,19 @@ const ImageWatermarkTool: React.FC = () => {
   const [fontSize, setFontSize] = useState(36);
   const [tiled, setTiled] = useState(false);
   const [position, setPosition] = useState<'br' | 'bl' | 'tr' | 'tl' | 'center'>('br');
+  const [error, setError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => () => { if (img) URL.revokeObjectURL(img.url); }, [img]);
+
+  const handleFiles = async (list: FileList) => {
+    setError(null);
+    try {
+      setImg(await loadImageFile(list[0]));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invalid image file.');
+    }
+  };
 
   useEffect(() => {
     if (!img || !canvasRef.current) return;
@@ -1138,7 +1283,8 @@ const ImageWatermarkTool: React.FC = () => {
 
   return (
     <SectionCard className="space-y-5">
-      <FileDropzone accept="image/*" title="Drop an image to apply a text watermark" subtitle="Add a corner stamp or a tiled diagonal watermark with custom opacity and color." buttonLabel="Choose Image" onFiles={async (l) => setImg(await loadImageFile(l[0]))} />
+      <FileDropzone accept="image/*" title="Drop an image to apply a text watermark" subtitle="Add a corner stamp or a tiled diagonal watermark with custom opacity and color." buttonLabel="Choose Image" onFiles={handleFiles} />
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-sm text-red-700 dark:text-red-300">{error}</div>}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div><label htmlFor="wm-text" className={LABEL_CLS}>Watermark Text</label><input id="wm-text" value={text} onChange={(e) => setText(e.target.value)} className={INPUT_CLS} /></div>
         <div><label htmlFor="wm-size" className={LABEL_CLS}>Font Size: {fontSize}px</label><input id="wm-size" type="range" min={12} max={140} value={fontSize} onChange={(e) => setFontSize(Number(e.target.value))} className="w-full mt-2" /></div>

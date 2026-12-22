@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Download, Undo2 } from 'lucide-react';
-import { downloadTextFile, escapeRegExp } from '../utils/format';
+import { csvCell, downloadTextFile, escapeRegExp } from '../utils/format';
 import {
   BTN_PRIMARY,
   BTN_SECONDARY,
@@ -539,9 +539,19 @@ const TextComparisonTool: React.FC = () => {
         <div><label className={LABEL_CLS}>Original Text</label><textarea rows={7} value={left} onChange={(e) => setLeft(e.target.value)} className={TEXTAREA_CLS} /></div>
         <div><label className={LABEL_CLS}>Modified Text</label><textarea rows={7} value={right} onChange={(e) => setRight(e.target.value)} className={TEXTAREA_CLS} /></div>
       </div>
-      <div className="flex gap-4 text-xs font-mono-tabular">
-        <span className="text-emerald-700 dark:text-emerald-400 font-semibold">+ {added} added</span>
-        <span className="text-red-700 dark:text-red-400 font-semibold">- {removed} removed</span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-4 text-xs font-mono-tabular">
+          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">+ {added} added</span>
+          <span className="text-red-700 dark:text-red-400 font-semibold">- {removed} removed</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <CopyButton
+            text={diff.map((row) => `${row.type === 'add' ? '+' : row.type === 'rem' ? '-' : ' '} ${row.text}`).join('\n')}
+            label="Copy Diff"
+            variant="secondary"
+          />
+          <ClearButton onClick={() => { setLeft(''); setRight(''); }} disabled={!left && !right} />
+        </div>
       </div>
       <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden font-mono text-xs sm:text-sm max-h-96 overflow-y-auto">
         {diff.map((row, idx) => (
@@ -685,15 +695,21 @@ const ReadabilityTool: React.FC = () => {
         <StatTile label="Syllables Counted" value={metrics.syllables} sub={`${metrics.words} words`} />
       </div>
       <textarea rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste English prose to score readability..." className={TEXTAREA_CLS} />
-      <p className="text-xs text-slate-500 dark:text-slate-400">
-        Note: Syllable counting uses a deterministic English heuristic. Scores are helpful editing indicators rather than absolute measurements.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Note: Syllable counting uses a deterministic English heuristic. Scores are helpful editing indicators rather than absolute measurements.
+        </p>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => setText(SAMPLE_PROSE)} className={BTN_SECONDARY}>Load Example</button>
+          <ClearButton onClick={() => setText('')} disabled={!text} />
+        </div>
+      </div>
     </SectionCard>
   );
 };
 
 /* ---------------- 15. KEYWORD DENSITY ANALYZER ---------------- */
-const STOP_WORDS = new Set(['the', 'and', 'for', 'that', 'this', 'with', 'you', 'your', 'are', 'from', 'have', 'was', 'were', 'not', 'but', 'can', 'will', 'all', 'has', 'had', 'its', 'one', 'our', 'out', 'they', 'their', 'them', 'into', 'than', 'then', 'about', 'into', 'over', 'also']);
+const STOP_WORDS = new Set(['the', 'and', 'for', 'that', 'this', 'with', 'you', 'your', 'are', 'from', 'have', 'was', 'were', 'not', 'but', 'can', 'will', 'all', 'has', 'had', 'its', 'one', 'our', 'out', 'they', 'their', 'them', 'into', 'than', 'then', 'about', 'over', 'also']);
 
 const KeywordDensityTool: React.FC = () => {
   const [text, setText] = useState(SAMPLE_PROSE);
@@ -718,7 +734,7 @@ const KeywordDensityTool: React.FC = () => {
   }, [text, ngram, excludeStop]);
 
   const exportCsv = () => {
-    const csv = ['Term,Count,Density %', ...rows.map((r) => `"${r.term}",${r.count},${r.pct.toFixed(2)}`)].join('\n');
+    const csv = ['Term,Count,Density %', ...rows.map((r) => `${csvCell(r.term)},${r.count},${r.pct.toFixed(2)}`)].join('\n');
     downloadTextFile(csv, 'keyword-density.csv', 'text/csv;charset=utf-8');
   };
 
@@ -851,7 +867,12 @@ const TextStatisticsTool: React.FC = () => {
         <StatTile label="Paragraphs" value={stats.paragraphs} />
         <StatTile label="Longest Word" value={stats.longest || '—'} />
       </div>
-      <textarea rows={9} value={text} onChange={(e) => setText(e.target.value)} className={TEXTAREA_CLS} />
+      <textarea rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste text to analyze word diversity and sentence stats..." className={TEXTAREA_CLS} />
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => setText(SAMPLE_PROSE)} className={BTN_SECONDARY}>Load Example</button>
+        <CopyButton text={text} label="Copy Text" />
+        <ClearButton onClick={() => setText('')} disabled={!text} />
+      </div>
     </SectionCard>
   );
 };

@@ -212,7 +212,7 @@ const TimeDurationCalc: React.FC = () => {
 const AverageCalc: React.FC = () => {
   const [raw, setRaw] = useState('12, 18, 22, 22, 30, 40');
   const res = useMemo(() => {
-    const nums = raw.split(/[\s,;]+/).map(Number).filter((n) => Number.isFinite(n));
+    const nums = raw.split(/[\s,;]+/).filter(Boolean).map(Number).filter((n) => Number.isFinite(n));
     if (nums.length === 0) return null;
     const sorted = [...nums].sort((a, b) => a - b);
     const sum = nums.reduce((a, b) => a + b, 0);
@@ -598,7 +598,14 @@ const TimeZoneConverter: React.FC = () => {
   const [dateTime, setDateTime] = useState(() => new Date().toISOString().slice(0, 16));
   const [targetTz, setTargetTz] = useState('America/New_York');
 
-  const parsedDate = useMemo(() => new Date(dateTime + ':00Z'), [dateTime]);
+  const parsedDate = useMemo(() => {
+    const normalized = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(dateTime)
+      ? `${dateTime}:00Z`
+      : dateTime.endsWith('Z')
+      ? dateTime
+      : `${dateTime}Z`;
+    return new Date(normalized);
+  }, [dateTime]);
   const formatTz = (tz: string) => {
     try {
       return new Intl.DateTimeFormat('en-US', {

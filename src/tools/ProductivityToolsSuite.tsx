@@ -15,7 +15,7 @@ import {
 import QRCode from 'qrcode';
 import jsQR from 'jsqr';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { downloadBlob, downloadDataUrl, downloadTextFile } from '../utils/format';
+import { downloadBlob, downloadDataUrl, downloadTextFile, safeBaseName } from '../utils/format';
 import {
   BTN_PRIMARY,
   BTN_SECONDARY,
@@ -48,6 +48,43 @@ function pdfBytesToBlob(bytes: Uint8Array): Blob {
   return new Blob([copy.buffer as ArrayBuffer], { type: 'application/pdf' });
 }
 
+function hexContrastRatio(hexA: string, hexB: string): number {
+  const toLum = (hex: string) => {
+    const clean = hex.trim().replace(/^#/, '');
+    const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+    if (!/^[0-9a-fA-F]{6}$/.test(full)) return 0;
+    const num = parseInt(full, 16);
+    const rgb = [(num >> 16) & 255, (num >> 8) & 255, num & 255].map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  };
+  const l1 = toLum(hexA);
+  const l2 = toLum(hexB);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+// pdf-lib's StandardFonts.Helvetica only supports WinAnsi (ISO-8859-1 + CP1252 subset).
+// Replace common typography & currency symbols and strip unsupported characters so export never crashes.
+function toWinAnsiSafe(input: string): { value: string; modified: boolean } {
+  const normalized = input
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\u2026/g, '...')
+    .replace(/\u20B9/g, 'INR ')
+    .replace(/\u20A6/g, 'NGN ')
+    .replace(/\u20BD/g, 'RUB ')
+    .replace(/\u20A9/g, 'KRW ')
+    .replace(/\u20AA/g, 'ILS ')
+    .replace(/\u20B1/g, 'PHP ')
+    .replace(/\u20AB/g, 'VND ');
+  // Keep printable ASCII (0x20-0x7E), Latin-1 Supplement (0xA0-0xFF), and Euro sign (U+20AC).
+  const safe = normalized.replace(/[^\x20-\x7E\xA0-\xFF\u20AC]/g, '');
+  return { value: safe, modified: safe !== input };
+}
+
 /* ---------------- 1. QR CODE GENERATOR ---------------- */
 const QrGeneratorTool: React.FC = () => {
   const [text, setText] = useState('https://swiftools-web.pages.dev/');
@@ -57,8 +94,13 @@ const QrGeneratorTool: React.FC = () => {
   const [level, setLevel] = useState<'L' | 'M' | 'Q' | 'H'>('M');
   const [pngUrl, setPngUrl] = useState('');
   const [svgStr, setSvgStr] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const contrast = useMemo(() => hexContrastRatio(fg, bg), [fg, bg]);
+  const lowContrast = contrast < 3;
 
   useEffect(() => {
+    setError(null);
     if (!text.trim()) { setPngUrl(''); setSvgStr(''); return; }
     let active = true;
     Promise.all([
@@ -68,7 +110,12 @@ const QrGeneratorTool: React.FC = () => {
       if (!active) return;
       setPngUrl(png);
       setSvgStr(svg);
-    }).catch(() => {});
+    }).catch((e) => {
+      if (!active) return;
+      setPngUrl('');
+      setSvgStr('');
+      setError(e instanceof Error ? e.message : 'Unable to encode this input into a QR code. Try shortening the text or lowering error correction.');
+    });
     return () => { active = false; };
   }, [text, fg, bg, size, level]);
 
@@ -86,6 +133,16 @@ const QrGeneratorTool: React.FC = () => {
             <div><label htmlFor="qr-sz" className={LABEL_CLS}>PNG Size</label><select id="qr-sz" value={size} onChange={(e) => setSize(Number(e.target.value))} className={INPUT_CLS}><option value={256}>256 px</option><option value={512}>512 px</option><option value={1024}>1024 px</option></select></div>
             <div><label htmlFor="qr-lvl" className={LABEL_CLS}>Correction</label><select id="qr-lvl" value={level} onChange={(e) => setLevel(e.target.value as 'L' | 'M' | 'Q' | 'H')} className={INPUT_CLS}><option value="L">L (7%)</option><option value="M">M (15%)</option><option value="Q">Q (25%)</option><option value="H">H (30%)</option></select></div>
           </div>
+          {lowContrast && (
+            <div role="alert" className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm text-amber-800 dark:text-amber-200">
+              <strong>Low contrast warning ({contrast.toFixed(1)}:1):</strong> Phone cameras may struggle to scan this QR code. Use a darker foreground and lighter background (at least 3:1 contrast).
+            </div>
+          )}
+          {error && (
+            <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs sm:text-sm text-red-700 dark:text-red-300">
+              {error}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={!pngUrl} onClick={() => downloadDataUrl(pngUrl, `qrcode-${size}px.png`)} className={BTN_PRIMARY}>
               <Download className="w-4 h-4" /><span>Download PNG</span>
@@ -93,6 +150,7 @@ const QrGeneratorTool: React.FC = () => {
             <button type="button" disabled={!svgStr} onClick={() => downloadTextFile(svgStr, 'qrcode.svg', 'image/svg+xml')} className={BTN_SECONDARY}>
               <Download className="w-4 h-4" /><span>Download SVG</span>
             </button>
+            <ClearButton onClick={() => setText('')} disabled={!text} />
           </div>
         </div>
         <div className="lg:col-span-5 flex flex-col items-center justify-center p-6 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
@@ -101,7 +159,7 @@ const QrGeneratorTool: React.FC = () => {
           ) : (
             <div className="w-56 h-56 flex items-center justify-center text-sm text-slate-400">Enter text to preview</div>
           )}
-          <p className="mt-3 text-xs text-slate-500 text-center">Keep strong contrast between dark foreground and light background for reliable scanning.</p>
+          <p className="mt-3 text-xs text-slate-500 text-center">Contrast ratio: {contrast.toFixed(1)}:1. Keep strong contrast between dark foreground and light background for reliable scanning.</p>
         </div>
       </div>
     </SectionCard>
@@ -116,15 +174,25 @@ const QrScannerTool: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
 
   const stopCamera = () => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
-    setScanning(false);
+    if (mountedRef.current) setScanning(false);
   };
 
-  useEffect(() => () => stopCamera(), []);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stopCamera();
+    };
+  }, []);
 
   const decodeImage = async (list: FileList) => {
     setError(null); setResult(null);
@@ -155,7 +223,15 @@ const QrScannerTool: React.FC = () => {
   const startCamera = async () => {
     setError(null); setResult(null);
     try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setError('Camera access is not available in this browser. Upload a QR image instead.');
+        return;
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
       setScanning(true);
       if (videoRef.current) {
@@ -225,8 +301,22 @@ const RandomNumberTool: React.FC = () => {
 
   const generate = () => {
     setError(null);
+    if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || !Number.isSafeInteger(count)) {
+      setError('Please enter valid whole numbers for minimum, maximum, and count.');
+      return;
+    }
+    if (count < 1 || count > 100) {
+      setError('Count must be between 1 and 100.');
+      return;
+    }
     if (min > max) { setError('Minimum cannot be greater than maximum.'); return; }
-    if (unique && count > max - min + 1) { setError('Range is too small for that many unique numbers.'); return; }
+    const span = max - min;
+    if (!Number.isSafeInteger(span) || span > 0xfffffffe) {
+      setError('Range is too large for uniform 32-bit random sampling. Please narrow minimum and maximum.');
+      return;
+    }
+    const range = span + 1;
+    if (unique && count > range) { setError('Range is too small for that many unique numbers.'); return; }
     const out: number[] = [];
     const seen = new Set<number>();
     while (out.length < count) {
@@ -374,12 +464,17 @@ const TodoListTool: React.FC = () => {
         <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={`${INPUT_CLS} sm:col-span-3`} />
         <button type="submit" className={`${BTN_PRIMARY} sm:col-span-2`}><Plus className="w-4 h-4" /><span>Add</span></button>
       </form>
-      <div className="flex flex-wrap gap-2">
-        {(['all', 'active', 'done'] as const).map((f) => (
-          <button key={f} type="button" onClick={() => setFilter(f)} className={filter === f ? BTN_PRIMARY : BTN_SECONDARY}>
-            {f === 'all' ? `All (${todos.length})` : f === 'active' ? `Active (${todos.filter((t) => !t.done).length})` : `Completed (${todos.filter((t) => t.done).length})`}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {(['all', 'active', 'done'] as const).map((f) => (
+            <button key={f} type="button" onClick={() => setFilter(f)} className={filter === f ? BTN_PRIMARY : BTN_SECONDARY}>
+              {f === 'all' ? `All (${todos.length})` : f === 'active' ? `Active (${todos.filter((t) => !t.done).length})` : `Completed (${todos.filter((t) => t.done).length})`}
+            </button>
+          ))}
+        </div>
+        {todos.some((t) => t.done) && (
+          <ClearButton onClick={() => setTodos((p) => p.filter((t) => !t.done))} label="Clear Completed" />
+        )}
       </div>
       <ul className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
         {visible.length === 0 ? (
@@ -406,72 +501,106 @@ const TodoListTool: React.FC = () => {
 interface LineItem { desc: string; qty: number; rate: number; }
 
 const BillingDocTool: React.FC<{ kind: 'invoice' | 'receipt' }> = ({ kind }) => {
+  const defaultDocNum = kind === 'invoice' ? 'INV-2026-001' : 'RCT-2026-001';
   const [fromName, setFromName] = useState('Acme Studio LLC');
   const [toName, setToName] = useState('Client Name');
-  const [docNum, setDocNum] = useState(kind === 'invoice' ? 'INV-2026-001' : 'RCT-2026-001');
+  const [docNum, setDocNum] = useState(defaultDocNum);
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [currency, setCurrency] = useState('$');
   const [taxRate, setTaxRate] = useState(0);
   const [items, setItems] = useState<LineItem[]>([{ desc: 'Web Design Consultation', qty: 2, rate: 120 }]);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const subtotal = items.reduce((s, i) => s + i.qty * i.rate, 0);
-  const tax = (subtotal * taxRate) / 100;
+  const safeTax = Number.isFinite(taxRate) ? Math.max(0, taxRate) : 0;
+  const subtotal = items.reduce((s, i) => s + Math.max(0, i.qty || 0) * Math.max(0, i.rate || 0), 0);
+  const tax = (subtotal * safeTax) / 100;
   const total = subtotal + tax;
 
+  const resetDoc = () => {
+    setFromName('Acme Studio LLC');
+    setToName('Client Name');
+    setDocNum(defaultDocNum);
+    setDate(new Date().toISOString().slice(0, 10));
+    setCurrency('$');
+    setTaxRate(0);
+    setItems([{ desc: 'Web Design Consultation', qty: 2, rate: 120 }]);
+    setError(null);
+    setNotice(null);
+  };
+
   const exportPdf = async () => {
-    const doc = await PDFDocument.create();
-    const page = doc.addPage([612, 792]);
-    const font = await doc.embedFont(StandardFonts.Helvetica);
-    const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-    const draw = (txt: string, x: number, y: number, sz = 11, b = false) =>
-      page.drawText(txt, { x, y, size: sz, font: b ? bold : font, color: rgb(0.06, 0.09, 0.16) });
+    setError(null);
+    setNotice(null);
+    try {
+      let modifiedAny = false;
+      const clean = (txt: string) => {
+        const res = toWinAnsiSafe(txt);
+        if (res.modified) modifiedAny = true;
+        return res.value;
+      };
+      const doc = await PDFDocument.create();
+      const page = doc.addPage([612, 792]);
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+      const draw = (txt: string, x: number, y: number, sz = 11, b = false) =>
+        page.drawText(clean(txt), { x, y, size: sz, font: b ? bold : font, color: rgb(0.06, 0.09, 0.16) });
 
-    draw(kind === 'invoice' ? 'INVOICE' : 'PAYMENT RECEIPT', 50, 730, 22, true);
-    draw(`Number: ${docNum}`, 400, 734, 11);
-    draw(`Date: ${date}`, 400, 716, 11);
-    draw('From:', 50, 680, 10, true); draw(fromName, 50, 664, 12);
-    draw(kind === 'invoice' ? 'Bill To:' : 'Received From:', 300, 680, 10, true); draw(toName, 300, 664, 12);
+      draw(kind === 'invoice' ? 'INVOICE' : 'PAYMENT RECEIPT', 50, 730, 22, true);
+      draw(`Number: ${docNum}`, 400, 734, 11);
+      draw(`Date: ${date}`, 400, 716, 11);
+      draw('From:', 50, 680, 10, true); draw(fromName, 50, 664, 12);
+      draw(kind === 'invoice' ? 'Bill To:' : 'Received From:', 300, 680, 10, true); draw(toName, 300, 664, 12);
 
-    let y = 610;
-    draw('Description', 50, y, 10, true);
-    draw('Qty', 340, y, 10, true);
-    draw('Rate', 410, y, 10, true);
-    draw('Amount', 490, y, 10, true);
-    page.drawLine({ start: { x: 50, y: y - 6 }, end: { x: 560, y: y - 6 }, thickness: 1, color: rgb(0.8, 0.84, 0.88) });
-    y -= 26;
-    for (const item of items) {
-      draw(item.desc.slice(0, 48), 50, y, 10);
-      draw(String(item.qty), 340, y, 10);
-      draw(`${currency}${item.rate.toFixed(2)}`, 410, y, 10);
-      draw(`${currency}${(item.qty * item.rate).toFixed(2)}`, 490, y, 10);
+      let y = 610;
+      draw('Description', 50, y, 10, true);
+      draw('Qty', 340, y, 10, true);
+      draw('Rate', 410, y, 10, true);
+      draw('Amount', 490, y, 10, true);
+      page.drawLine({ start: { x: 50, y: y - 6 }, end: { x: 560, y: y - 6 }, thickness: 1, color: rgb(0.8, 0.84, 0.88) });
+      y -= 26;
+      for (const item of items) {
+        if (y < 110) break;
+        const q = Math.max(0, Number.isFinite(item.qty) ? item.qty : 0);
+        const r = Math.max(0, Number.isFinite(item.rate) ? item.rate : 0);
+        draw(item.desc.slice(0, 48), 50, y, 10);
+        draw(String(q), 340, y, 10);
+        draw(`${currency}${r.toFixed(2)}`, 410, y, 10);
+        draw(`${currency}${(q * r).toFixed(2)}`, 490, y, 10);
+        y -= 22;
+      }
+      y -= 16;
+      draw(`Subtotal: ${currency}${subtotal.toFixed(2)}`, 410, y, 11);
+      y -= 18;
+      draw(`Tax (${safeTax}%): ${currency}${tax.toFixed(2)}`, 410, y, 11);
       y -= 22;
+      draw(`Total: ${currency}${total.toFixed(2)}`, 410, y, 13, true);
+      const bytes = await doc.save();
+      downloadBlob(pdfBytesToBlob(bytes), `${safeBaseName(docNum || defaultDocNum).toLowerCase()}.pdf`);
+      if (modifiedAny) {
+        setNotice('Some non-Latin characters or symbols (not supported by standard Helvetica PDF fonts) were transliterated or omitted. Use Print → Save as PDF if you need full Unicode/emoji rendering.');
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to generate PDF. Please check your text inputs or use Print → Save as PDF.');
     }
-    y -= 16;
-    draw(`Subtotal: ${currency}${subtotal.toFixed(2)}`, 410, y, 11);
-    y -= 18;
-    draw(`Tax (${taxRate}%): ${currency}${tax.toFixed(2)}`, 410, y, 11);
-    y -= 22;
-    draw(`Total: ${currency}${total.toFixed(2)}`, 410, y, 13, true);
-    const bytes = await doc.save();
-    downloadBlob(pdfBytesToBlob(bytes), `${docNum.toLowerCase()}.pdf`);
   };
 
   return (
     <SectionCard className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 no-print">
         <div><label className={LABEL_CLS}>From (Business)</label><input value={fromName} onChange={(e) => setFromName(e.target.value)} className={INPUT_CLS} /></div>
         <div><label className={LABEL_CLS}>{kind === 'invoice' ? 'Bill To (Client)' : 'Customer'}</label><input value={toName} onChange={(e) => setToName(e.target.value)} className={INPUT_CLS} /></div>
         <div><label className={LABEL_CLS}>{kind === 'invoice' ? 'Invoice #' : 'Receipt #'}</label><input value={docNum} onChange={(e) => setDocNum(e.target.value)} className={INPUT_CLS} /></div>
         <div><label className={LABEL_CLS}>Date</label><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={INPUT_CLS} /></div>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2 no-print">
         {items.map((item, idx) => (
           <div key={idx} className="grid grid-cols-12 gap-2 items-center">
             <input value={item.desc} onChange={(e) => setItems((p) => p.map((x, i) => (i === idx ? { ...x, desc: e.target.value } : x)))} placeholder="Item description" className={`${INPUT_CLS} col-span-6`} />
-            <input type="number" min={1} value={item.qty} onChange={(e) => setItems((p) => p.map((x, i) => (i === idx ? { ...x, qty: Number(e.target.value) } : x)))} className={`${INPUT_CLS} col-span-2`} />
-            <input type="number" min={0} step="0.01" value={item.rate} onChange={(e) => setItems((p) => p.map((x, i) => (i === idx ? { ...x, rate: Number(e.target.value) } : x)))} className={`${INPUT_CLS} col-span-3`} />
-            <button type="button" onClick={() => setItems((p) => p.filter((_, i) => i !== idx))} className="col-span-1 flex justify-center text-slate-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
+            <input type="number" min={1} value={item.qty} onChange={(e) => setItems((p) => p.map((x, i) => (i === idx ? { ...x, qty: Math.max(1, Number(e.target.value) || 1) } : x)))} className={`${INPUT_CLS} col-span-2`} />
+            <input type="number" min={0} step="0.01" value={item.rate} onChange={(e) => setItems((p) => p.map((x, i) => (i === idx ? { ...x, rate: Math.max(0, Number(e.target.value) || 0) } : x)))} className={`${INPUT_CLS} col-span-3`} />
+            <button type="button" onClick={() => setItems((p) => p.filter((_, i) => i !== idx))} aria-label="Remove line item" className="col-span-1 flex justify-center text-slate-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
           </div>
         ))}
         <button type="button" onClick={() => setItems((p) => [...p, { desc: 'New line item', qty: 1, rate: 50 }])} className={BTN_SECONDARY}>
@@ -479,16 +608,64 @@ const BillingDocTool: React.FC<{ kind: 'invoice' | 'receipt' }> = ({ kind }) => 
         </button>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end no-print">
         <div><label className={LABEL_CLS}>Currency Symbol</label><input value={currency} onChange={(e) => setCurrency(e.target.value)} className={INPUT_CLS} /></div>
-        <div><label className={LABEL_CLS}>Tax (%)</label><input type="number" min={0} step="0.1" value={taxRate} onChange={(e) => setTaxRate(Number(e.target.value))} className={INPUT_CLS} /></div>
+        <div><label className={LABEL_CLS}>Tax (%)</label><input type="number" min={0} step="0.1" value={taxRate} onChange={(e) => setTaxRate(Math.max(0, Number(e.target.value) || 0))} className={INPUT_CLS} /></div>
         <StatTile label="Subtotal" value={`${currency}${subtotal.toFixed(2)}`} />
         <StatTile label="Total Due" value={`${currency}${total.toFixed(2)}`} highlight />
       </div>
 
+      {error && <div role="alert" className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 text-xs sm:text-sm text-red-700 dark:text-red-300 no-print">{error}</div>}
+      {notice && <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm text-amber-800 dark:text-amber-200 no-print">{notice}</div>}
+
+      <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-4 text-sm">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <div className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">{kind === 'invoice' ? 'INVOICE' : 'PAYMENT RECEIPT'}</div>
+            <div className="text-xs text-slate-500">Preview (used when printing)</div>
+          </div>
+          <div className="text-xs font-mono-tabular sm:text-right text-slate-600 dark:text-slate-300">
+            <div><strong>#:</strong> {docNum}</div>
+            <div><strong>Date:</strong> {date}</div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div><div className="text-xs font-semibold text-slate-500 uppercase">From</div><div className="font-semibold text-slate-900 dark:text-white">{fromName || '—'}</div></div>
+          <div><div className="text-xs font-semibold text-slate-500 uppercase">{kind === 'invoice' ? 'Bill To' : 'Received From'}</div><div className="font-semibold text-slate-900 dark:text-white">{toName || '—'}</div></div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500">
+                <th className="py-2 pr-2 font-semibold">Description</th>
+                <th className="py-2 px-2 text-right font-semibold">Qty</th>
+                <th className="py-2 px-2 text-right font-semibold">Rate</th>
+                <th className="py-2 pl-2 text-right font-semibold">Amount</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+              {items.map((item, idx) => (
+                <tr key={idx}>
+                  <td className="py-2 pr-2">{item.desc || '—'}</td>
+                  <td className="py-2 px-2 text-right font-mono-tabular">{item.qty}</td>
+                  <td className="py-2 px-2 text-right font-mono-tabular">{currency}{(item.rate || 0).toFixed(2)}</td>
+                  <td className="py-2 pl-2 text-right font-mono-tabular">{currency}{((item.qty || 0) * (item.rate || 0)).toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex flex-col items-end space-y-1 pt-2 border-t border-slate-200 dark:border-slate-800 font-mono-tabular text-xs sm:text-sm">
+          <div>Subtotal: {currency}{subtotal.toFixed(2)}</div>
+          <div>Tax ({safeTax}%): {currency}{tax.toFixed(2)}</div>
+          <div className="text-base font-bold text-slate-900 dark:text-white">Total: {currency}{total.toFixed(2)}</div>
+        </div>
+      </div>
+
       <div className="flex flex-wrap gap-2 no-print">
         <button type="button" onClick={exportPdf} className={BTN_PRIMARY}><Download className="w-4 h-4" /><span>Download PDF</span></button>
-        <button type="button" onClick={() => window.print()} className={BTN_SECONDARY}><Printer className="w-4 h-4" /><span>Print</span></button>
+        <button type="button" onClick={() => window.print()} className={BTN_SECONDARY}><Printer className="w-4 h-4" /><span>Print / Save Unicode PDF</span></button>
+        <ClearButton onClick={resetDoc} label="Reset" />
       </div>
     </SectionCard>
   );
@@ -612,6 +789,7 @@ const MeetingNotesTool: React.FC = () => {
       <div className="flex flex-wrap gap-2">
         <CopyButton text={md} label="Copy Markdown" />
         <button type="button" onClick={() => downloadTextFile(md, 'meeting-notes.md')} className={BTN_SECONDARY}><Download className="w-4 h-4" /><span>Download .md</span></button>
+        <ClearButton onClick={() => { setTitle(''); setAttendees(''); setAgenda(''); }} label="Reset" />
       </div>
     </SectionCard>
   );
@@ -620,12 +798,16 @@ const MeetingNotesTool: React.FC = () => {
 /* ---------------- 13. DAILY PLANNER ---------------- */
 const DailyPlannerTool: React.FC = () => {
   const KEY = 'swifttools_daily_planner_v1';
+  const NOTES_KEY = 'swifttools_daily_notes_v1';
   const [top3, setTop3] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem(KEY) || '["","",""]'); } catch { return ['', '', '']; }
   });
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState<string>(() => {
+    try { return localStorage.getItem(NOTES_KEY) || ''; } catch { return ''; }
+  });
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(top3)); } catch {} }, [top3]);
+  useEffect(() => { try { localStorage.setItem(NOTES_KEY, notes); } catch {} }, [notes]);
 
   return (
     <SectionCard className="space-y-4">
@@ -655,14 +837,27 @@ const DailyPlannerTool: React.FC = () => {
 
 /* ---------------- 14. STUDY PLANNER (WITH POMODORO TIMER) ---------------- */
 const StudyPlannerTool: React.FC = () => {
+  const SUBJECTS_KEY = 'swifttools_study_subjects_v1';
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
   const [running, setRunning] = useState(false);
   const [mode, setMode] = useState<'focus' | 'break'>('focus');
-  const [subjects, setSubjects] = useState<{ id: string; name: string; goal: string }[]>([
-    { id: '1', name: 'Algorithms & Data Structures', goal: '2 practice sets' },
-  ]);
+  const [subjects, setSubjects] = useState<{ id: string; name: string; goal: string }[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SUBJECTS_KEY) || 'null');
+      if (Array.isArray(saved)) return saved;
+    } catch {}
+    return [{ id: '1', name: 'Algorithms & Data Structures', goal: '2 practice sets' }];
+  });
   const [subName, setSubName] = useState('');
   const [subGoal, setSubGoal] = useState('');
+
+  useEffect(() => { try { localStorage.setItem(SUBJECTS_KEY, JSON.stringify(subjects)); } catch {} }, [subjects]);
+
+  const switchMode = (nextMode: 'focus' | 'break') => {
+    setRunning(false);
+    setMode(nextMode);
+    setSecondsLeft(nextMode === 'focus' ? 25 * 60 : 5 * 60);
+  };
 
   useEffect(() => {
     if (!running) return;
@@ -685,18 +880,24 @@ const StudyPlannerTool: React.FC = () => {
 
   return (
     <SectionCard className="space-y-5">
-      <div className="p-5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 uppercase">{mode === 'focus' ? 'Focus Session (25 min)' : 'Short Break (5 min)'}</div>
-          <div className="text-4xl font-bold font-mono-tabular mt-1">{mm}:{ss}</div>
-        </div>
+      <div className="p-5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col gap-4">
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setRunning((r) => !r)} className={BTN_PRIMARY}>
-            {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}<span>{running ? 'Pause' : 'Start Timer'}</span>
-          </button>
-          <button type="button" onClick={() => { setRunning(false); setSecondsLeft(mode === 'focus' ? 25 * 60 : 5 * 60); }} className={BTN_SECONDARY}>
-            <RotateCcw className="w-4 h-4" /><span>Reset</span>
-          </button>
+          <button type="button" onClick={() => switchMode('focus')} className={mode === 'focus' ? BTN_PRIMARY : BTN_SECONDARY}>Focus (25m)</button>
+          <button type="button" onClick={() => switchMode('break')} className={mode === 'break' ? BTN_PRIMARY : BTN_SECONDARY}>Break (5m)</button>
+        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 uppercase">{mode === 'focus' ? 'Focus Session (25 min)' : 'Short Break (5 min)'}</div>
+            <div className="text-4xl font-bold font-mono-tabular mt-1">{mm}:{ss}</div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setRunning((r) => !r)} className={BTN_PRIMARY}>
+              {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}<span>{running ? 'Pause' : 'Start Timer'}</span>
+            </button>
+            <button type="button" onClick={() => { setRunning(false); setSecondsLeft(mode === 'focus' ? 25 * 60 : 5 * 60); }} className={BTN_SECONDARY}>
+              <RotateCcw className="w-4 h-4" /><span>Reset</span>
+            </button>
+          </div>
         </div>
       </div>
 
