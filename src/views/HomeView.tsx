@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CATEGORIES, CATEGORY_MAP, NEW_TOOLS, POPULAR_TOOLS, PUBLISHED_GUIDES, TOOL_MAP, TOOLS } from '../data/registry';
 import { AudienceId, ToolCategoryId, ToolMeta } from '../types/platform';
+import { AdSlot } from '../components/AdSlot';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { ToolCard } from '../components/ToolCard';
 
@@ -399,6 +400,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           ))}
         </div>
       </section>
+
+      <AdSlot placement="home-after-categories" />
 
       {/* 3. Recently Added Tools */}
       {newList.length > 0 && (

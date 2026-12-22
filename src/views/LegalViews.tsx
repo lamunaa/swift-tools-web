@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Mail, ShieldCheck, Trash2 } from 'lucide-react';
-import { CookieChoice } from '../hooks/usePreferences';
+import { CookieChoice, clearPlannerStorage, countSavedPlannerKeys } from '../hooks/usePreferences';
 import { TOOLS } from '../data/registry';
 import { LegalPageId } from '../types/platform';
 import { Breadcrumbs } from '../components/Breadcrumbs';
@@ -262,12 +262,12 @@ export const PrivacyPolicyView: React.FC<LegalCommonProps> = ({ onNavigateHome, 
       </p>
     </section>
     <section className="space-y-2">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white">3. Google AdSense &amp; Third-Party Cookies</h2>
+      <h2 className="text-xl font-bold text-slate-900 dark:text-white">3. Google AdSense &amp; Third-Party Services</h2>
       <p>
-        SwiftTools loads Google AdSense (publisher ID <code>ca-pub-1111786131997417</code>) to help keep the platform free. Third-party vendors, including Google, may use cookies (such as the DoubleClick DART cookie) to serve ads based on a user’s prior visits to this website or other websites.
+        SwiftTools includes the Google AdSense script (publisher ID <code>ca-pub-1111786131997417</code>) in preparation for potential advertising support. Manual in-page ad slots are currently disabled until advertising approval and serving are active. If Google serves ads on SwiftTools, third-party vendors including Google may use cookies (such as the DoubleClick DART cookie) to serve and measure ads based on prior visits to this or other websites.
       </p>
       <p>
-        You may opt out of personalized advertising by visiting{' '}
+        You may manage or opt out of personalized advertising at{' '}
         <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="text-[#2563EB] dark:text-blue-400 underline">
           Google Ads Settings
         </a>
@@ -276,15 +276,21 @@ export const PrivacyPolicyView: React.FC<LegalCommonProps> = ({ onNavigateHome, 
           www.aboutads.info/choices
         </a>.
       </p>
+      <p>
+        SwiftTools also loads web typography from <strong>Google Fonts</strong> (<code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>). When your browser fetches those font files, Google receives standard technical request information such as your IP address and user-agent string. No SwiftTools analytics tracker is currently installed.
+      </p>
     </section>
     <section className="space-y-2">
       <h2 className="text-xl font-bold text-slate-900 dark:text-white">4. Camera Access (QR Code Scanner)</h2>
       <p>
-        The QR Code Scanner supports optional webcam scanning only after you explicitly click to start the camera and grant browser permission. Video frames are decoded strictly in memory via JavaScript and are never recorded or uploaded.
+        Of the {TOOLS.length} utilities on SwiftTools, 95 process files and inputs strictly in memory or local storage without device hardware permissions. The QR Code Scanner supports optional webcam scanning only after you explicitly click to start the camera and grant browser permission. Video frames are decoded locally in memory via JavaScript and are never recorded or uploaded.
       </p>
     </section>
     <section className="space-y-2">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white">5. Server Logs &amp; Contact</h2>
+      <h2 className="text-xl font-bold text-slate-900 dark:text-white">5. Consent Notice &amp; Hosting Logs</h2>
+      <p>
+        The preference banner displayed on SwiftTools stores your local notice choice only and is <strong>not</strong> a certified Consent Management Platform (CMP). If personalized advertising is enabled for visitors in the EEA, UK, or Switzerland, a Google-certified CMP must be configured through Google AdSense.
+      </p>
       <p>
         Our static hosting provider (Cloudflare Pages) may automatically record standard technical request logs (such as IP address, browser type, and requested URL) to maintain security and reliability. For privacy inquiries, email{' '}
         <a href="mailto:support@swifttools.com" className="text-[#2563EB] dark:text-blue-400 underline">
@@ -370,6 +376,7 @@ export const DisclaimerView: React.FC<LegalCommonProps> = ({ onNavigateHome }) =
 interface CookiesViewProps extends LegalCommonProps {
   cookiePref: CookieChoice;
   onSaveCookiePref: (pref: Exclude<CookieChoice, 'unset'>) => void;
+  onResetCookiePref?: () => void;
   favoritesCount: number;
   recentCount: number;
   onClearFavorites: () => void;
@@ -380,98 +387,138 @@ export const CookiesView: React.FC<CookiesViewProps> = ({
   onNavigateHome,
   cookiePref,
   onSaveCookiePref,
+  onResetCookiePref,
   favoritesCount,
   recentCount,
   onClearFavorites,
   onClearRecent,
-}) => (
-  <LegalShell
-    title="Cookie Information"
-    subtitle="Browser localStorage keys, third-party ad disclosures, and privacy controls"
-    onNavigateHome={onNavigateHome}
-  >
-    <section className="space-y-2">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white">Browser Local Storage Keys</h2>
-      <p>SwiftTools stores lightweight preferences strictly on your device using browser <code>localStorage</code>:</p>
-      <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-lg mt-2">
-        <table className="w-full text-left border-collapse text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-800">
-            <tr>
-              <th className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">Key</th>
-              <th className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">Purpose</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-            <tr>
-              <td className="px-4 py-2.5 font-mono text-xs">swifttools_theme_v1</td>
-              <td className="px-4 py-2.5">Remembers your light or dark display preference.</td>
-            </tr>
-            <tr>
-              <td className="px-4 py-2.5 font-mono text-xs">swifttools_favorites_v1</td>
-              <td className="px-4 py-2.5">Stores the IDs of tools you manually starred.</td>
-            </tr>
-            <tr>
-              <td className="px-4 py-2.5 font-mono text-xs">swifttools_recent_v1</td>
-              <td className="px-4 py-2.5">Stores recently opened tool IDs for quick navigation.</td>
-            </tr>
-            <tr>
-              <td className="px-4 py-2.5 font-mono text-xs">swifttools_cookie_pref_v1</td>
-              <td className="px-4 py-2.5">Remembers your notice banner selection.</td>
-            </tr>
-            <tr>
-              <td className="px-4 py-2.5 font-mono text-xs">swifttools_checklist_v1, swifttools_todo_v1, swifttools_daily_planner_v1, swifttools_daily_notes_v1, swifttools_study_subjects_v1</td>
-              <td className="px-4 py-2.5">Saves items, notes, and subjects you create inside productivity planner tools strictly on this device.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+}) => {
+  const [plannerKeyCount, setPlannerKeyCount] = useState<number>(() => countSavedPlannerKeys());
+  const [plannerClearedMsg, setPlannerClearedMsg] = useState(false);
 
-    <section className="space-y-2">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white">Third-Party Advertising Cookies</h2>
-      <p>
-        If Google AdSense serves ads on SwiftTools, Google and its partners may place cookies to measure impressions, prevent fraud, and personalize ads where permitted. You can manage ad personalization at{' '}
-        <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="text-[#2563EB] dark:text-blue-400 underline">
-          Google Ads Settings
-        </a>.
-      </p>
-    </section>
+  const handleClearPlannerData = () => {
+    clearPlannerStorage();
+    setPlannerKeyCount(0);
+    setPlannerClearedMsg(true);
+  };
 
-    <section className="p-5 bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl space-y-4">
-      <div>
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">Manage Your Preferences</h2>
-        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Current banner preference: <strong className="text-slate-900 dark:text-white capitalize">{cookiePref}</strong>
+  return (
+    <LegalShell
+      title="Cookie Information"
+      subtitle="Browser localStorage keys, third-party ad disclosures, and privacy controls"
+      onNavigateHome={onNavigateHome}
+    >
+      <section className="space-y-2">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Browser Local Storage Keys</h2>
+        <p>SwiftTools stores lightweight preferences strictly on your device using browser <code>localStorage</code>. None of these items are required to use core calculators or converters, and they are never uploaded to a SwiftTools server:</p>
+        <div className="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-lg mt-2">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead className="bg-slate-50 dark:bg-slate-800">
+              <tr>
+                <th className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">Key</th>
+                <th className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">Type</th>
+                <th className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">Purpose</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-xs">swifttools_theme_v1</td>
+                <td className="px-4 py-2.5 whitespace-nowrap text-xs">Preference</td>
+                <td className="px-4 py-2.5">Remembers your light or dark display preference.</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-xs">swifttools_favorites_v1</td>
+                <td className="px-4 py-2.5 whitespace-nowrap text-xs">Optional</td>
+                <td className="px-4 py-2.5">Stores the IDs of tools you manually starred.</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-xs">swifttools_recent_v1</td>
+                <td className="px-4 py-2.5 whitespace-nowrap text-xs">Optional</td>
+                <td className="px-4 py-2.5">Stores recently opened tool IDs for quick navigation.</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-xs">swifttools_cookie_pref_v1</td>
+                <td className="px-4 py-2.5 whitespace-nowrap text-xs">Preference</td>
+                <td className="px-4 py-2.5">Remembers your local notice banner selection.</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-xs">swifttools_checklist_v1, swifttools_todo_v1, swifttools_daily_planner_v1, swifttools_daily_notes_v1, swifttools_study_subjects_v1</td>
+                <td className="px-4 py-2.5 whitespace-nowrap text-xs">User-created</td>
+                <td className="px-4 py-2.5">Saves items, notes, and subjects you create inside productivity planner tools strictly on this device.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Third-Party Advertising Cookies &amp; Consent</h2>
+        <p>
+          In-page AdSense ad slots are currently disabled until advertising approval and serving are active. If Google AdSense serves ads in the future, Google and its partners may place cookies to measure impressions, prevent fraud, and personalize ads where permitted. You can manage ad personalization at{' '}
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="text-[#2563EB] dark:text-blue-400 underline">
+            Google Ads Settings
+          </a>.
         </p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => onSaveCookiePref('essential')} className={BTN_SECONDARY}>
-          Set Essential Only
-        </button>
-        <button type="button" onClick={() => onSaveCookiePref('accepted')} className={BTN_PRIMARY}>
-          Accept All
-        </button>
-      </div>
-      <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onClearRecent}
-          disabled={recentCount === 0}
-          className={BTN_SECONDARY}
-        >
-          <Trash2 className="w-4 h-4" aria-hidden="true" />
-          <span>Clear Recent Tools ({recentCount})</span>
-        </button>
-        <button
-          type="button"
-          onClick={onClearFavorites}
-          disabled={favoritesCount === 0}
-          className={BTN_SECONDARY}
-        >
-          <Trash2 className="w-4 h-4" aria-hidden="true" />
-          <span>Clear Favorites ({favoritesCount})</span>
-        </button>
-      </div>
-    </section>
-  </LegalShell>
-);
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          Note: The SwiftTools preference banner is a simple local notice stored in your browser and is <strong>not</strong> a certified Consent Management Platform (CMP). Regional privacy compliance for personalized ads (such as GDPR in the EEA/UK/Switzerland) requires enabling a Google-certified CMP in AdSense Privacy &amp; Messaging before serving personalized ads.
+        </p>
+      </section>
+
+      <section className="p-5 bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl space-y-4">
+        <div>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Manage Your Local Data &amp; Preferences</h2>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Current banner preference: <strong className="text-slate-900 dark:text-white capitalize">{cookiePref}</strong>
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => onSaveCookiePref('essential')} className={BTN_SECONDARY}>
+            Set Essential Only
+          </button>
+          <button type="button" onClick={() => onSaveCookiePref('accepted')} className={BTN_PRIMARY}>
+            Accept All
+          </button>
+          {onResetCookiePref && (
+            <button type="button" onClick={onResetCookiePref} className={BTN_SECONDARY}>
+              Reset Notice Choice
+            </button>
+          )}
+        </div>
+        <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={onClearRecent}
+            disabled={recentCount === 0}
+            className={BTN_SECONDARY}
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Clear Recent Tools ({recentCount})</span>
+          </button>
+          <button
+            type="button"
+            onClick={onClearFavorites}
+            disabled={favoritesCount === 0}
+            className={BTN_SECONDARY}
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Clear Favorites ({favoritesCount})</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleClearPlannerData}
+            disabled={plannerKeyCount === 0}
+            className={BTN_SECONDARY}
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Clear Planner Data ({plannerKeyCount})</span>
+          </button>
+        </div>
+        {plannerClearedMsg && (
+          <p role="status" className="text-xs text-emerald-700 dark:text-emerald-400">
+            Local planner and checklist entries have been removed from this browser.
+          </p>
+        )}
+      </section>
+    </LegalShell>
+  );
+};

@@ -151,7 +151,7 @@ export function App() {
 
   const { theme, toggleTheme } = useTheme();
   const { favorites, recentIds, toggleFavorite, recordRecent, clearFavorites, clearRecent } = useToolHistory();
-  const { choice: cookiePref, saveChoice: saveCookiePref } = useCookiePreference();
+  const { choice: cookiePref, saveChoice: saveCookiePref, resetChoice: resetCookiePref } = useCookiePreference();
 
   const navigate = useCallback((next: AppRoute) => {
     const path = routeToPath(next);
@@ -341,6 +341,13 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#2563EB] focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <Header
         route={route}
         theme={theme}
@@ -353,7 +360,7 @@ export function App() {
         onNavigateLegal={openLegal}
       />
 
-      <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 min-h-[60vh] w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-8 focus:outline-none">
         {route.type === 'home' && (
           <HomeView
             favorites={favorites}
@@ -441,6 +448,7 @@ export function App() {
             onNavigateHome={openHome}
             cookiePref={cookiePref}
             onSaveCookiePref={saveCookiePref}
+            onResetCookiePref={resetCookiePref}
             favoritesCount={favorites.length}
             recentCount={recentIds.length}
             onClearFavorites={clearFavorites}

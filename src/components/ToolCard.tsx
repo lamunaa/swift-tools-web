@@ -79,7 +79,7 @@ export const ToolCard: React.FC<ToolCardProps> = ({
 
       <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
         <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
-          Local browser processing
+          {tool.processingLabel}
         </span>
         <a
           href={`/${tool.id}`}

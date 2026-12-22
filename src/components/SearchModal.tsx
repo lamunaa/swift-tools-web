@@ -82,7 +82,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 90+ tools and guides (e.g., PDF merge, JSON, BMI, QR)..."
+            aria-label="Search tools and guides"
+            placeholder="Search 96 tools and 27 guides (e.g., PDF merge, JSON, BMI, QR)..."
             className="flex-1 bg-transparent text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
           />
           <button

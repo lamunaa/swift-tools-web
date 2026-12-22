@@ -39,8 +39,18 @@ export const Header: React.FC<HeaderProps> = ({
         setCatsOpen(false);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setCatsOpen(false);
+        setMobileOpen(false);
+      }
+    };
     document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, []);
 
   const navLinkCls = (active: boolean) =>
@@ -105,6 +115,8 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={() => setCatsOpen((prev) => !prev)}
               aria-expanded={catsOpen}
+              aria-haspopup="true"
+              aria-controls="desktop-categories-menu"
               className={`inline-flex items-center gap-1 ${navLinkCls(isCategoryActive)}`}
             >
               <span>Categories</span>
@@ -115,7 +127,10 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {catsOpen && (
-              <div className="absolute left-0 top-full mt-2 w-[540px] p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl grid grid-cols-2 gap-1.5">
+              <div
+                id="desktop-categories-menu"
+                className="absolute left-0 top-full mt-2 w-[540px] p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl grid grid-cols-2 gap-1.5"
+              >
                 {CATEGORIES.map((cat) => (
                   <a
                     key={cat.id}

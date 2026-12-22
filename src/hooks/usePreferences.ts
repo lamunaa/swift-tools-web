@@ -104,6 +104,35 @@ export function useToolHistory() {
   return { favorites, recentIds, toggleFavorite, recordRecent, clearRecent, clearFavorites };
 }
 
+export const PLANNER_STORAGE_KEYS = [
+  'swifttools_checklist_v1',
+  'swifttools_todo_v1',
+  'swifttools_daily_planner_v1',
+  'swifttools_daily_notes_v1',
+  'swifttools_study_subjects_v1',
+] as const;
+
+export function countSavedPlannerKeys(): number {
+  try {
+    return PLANNER_STORAGE_KEYS.filter((k) => {
+      const val = window.localStorage.getItem(k);
+      return val !== null && val !== '' && val !== '[]' && val !== '["","",""]';
+    }).length;
+  } catch {
+    return 0;
+  }
+}
+
+export function clearPlannerStorage(): void {
+  try {
+    for (const k of PLANNER_STORAGE_KEYS) {
+      window.localStorage.removeItem(k);
+    }
+  } catch {
+    // ignore
+  }
+}
+
 export function useCookiePreference() {
   const [choice, setChoice] = useState<CookieChoice>(() => {
     try {
@@ -124,5 +153,14 @@ export function useCookiePreference() {
     }
   }, []);
 
-  return { choice, saveChoice };
+  const resetChoice = useCallback(() => {
+    setChoice('unset');
+    try {
+      window.localStorage.removeItem(COOKIE_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  return { choice, saveChoice, resetChoice };
 }

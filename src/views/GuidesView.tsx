@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Calendar, CheckCircle2, ChevronDown, Clock, Search } from 'lucide-react';
 import { GUIDE_CATEGORIES, GUIDE_MAP, PUBLISHED_GUIDES, TOOL_MAP } from '../data/registry';
 import { GuideCategoryId, ToolMeta } from '../types/platform';
+import { AdSlot } from '../components/AdSlot';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { CategoryIcon } from '../components/CategoryIcon';
 
@@ -288,6 +289,8 @@ export const GuideArticleView: React.FC<GuideArticleViewProps> = ({
               </section>
             ))}
           </div>
+
+          <AdSlot placement="guide-after-article" />
 
           {guide.faqs.length > 0 && (
             <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6">

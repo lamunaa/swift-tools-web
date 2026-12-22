@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Search } from 'lucide-react';
 import { CATEGORY_MAP, PUBLISHED_GUIDES, TOOLS } from '../data/registry';
 import { GuideCategoryId, ToolCategoryId } from '../types/platform';
+import { AdSlot } from '../components/AdSlot';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { ToolCard } from '../components/ToolCard';
@@ -129,6 +130,8 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
           </button>
         </div>
       )}
+
+      <AdSlot placement="category-after-grid" />
 
       {/* Related Guides */}
       {relatedGuides.length > 0 && (
