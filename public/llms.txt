@@ -1,0 +1,41 @@
+# SwiftTools
+
+> SwiftTools provides 96+ free online browser-based utilities across PDF, image, text, developer, calculator, and productivity categories, alongside 27 original educational guides. Tools process files and inputs locally in the browser whenever technically possible.
+
+## Core Pages
+- [Home](https://swiftools-web.pages.dev/): Main hub with global tool search, popular tools, categories, and featured guides.
+- [All Tools Directory](https://swiftools-web.pages.dev/all-tools): Searchable, filterable directory of all 96 utilities.
+- [Guides & Tutorials](https://swiftools-web.pages.dev/guides): 27 original educational articles covering PDFs, images, writing, code formatting, and productivity.
+
+## Tool Categories
+- [PDF & Document Tools](https://swiftools-web.pages.dev/pdf-tools): Merge, split, compress, rotate, reorder, convert, inspect, and count PDF pages locally in the browser.
+- [Image & Design Tools](https://swiftools-web.pages.dev/image-tools): Compress, resize, crop, convert, watermark, strip metadata, sample colors, extract palettes, and create favicons or social graphics.
+- [Text & Writing Tools](https://swiftools-web.pages.dev/text-tools): Word counter, readability scoring, keyword density, case converter, diff checker, duplicate remover, line sorter, and slug generator.
+- [Developer Tools](https://swiftools-web.pages.dev/developer-tools): Format and minify JSON, HTML, CSS, JS, and SQL; encode Base64, URLs, and entities; test regex; generate UUIDs and hashes; decode JWTs locally.
+- [Calculators & Converters](https://swiftools-web.pages.dev/calculators): Percentage, discount, profit margin, sales tax, age, date, BMI, time zone, and unit converters with formulas shown.
+- [Productivity & Generators](https://swiftools-web.pages.dev/productivity-tools): QR code generator and scanner, printable PDF invoice and receipt generators, password strength checker, checklists, and planners.
+
+## Popular Utilities
+- [PDF Merger](https://swiftools-web.pages.dev/pdf-merger): Combine multiple PDF documents in custom order inside the browser.
+- [PDF Compressor](https://swiftools-web.pages.dev/pdf-compressor): Reduce PDF file size using client-side optimization options.
+- [Image Compressor](https://swiftools-web.pages.dev/image-compressor): Compress JPG, PNG, and WebP images locally with quality controls.
+- [Word Counter](https://swiftools-web.pages.dev/word-counter): Count words, characters, sentences, paragraphs, reading time, and top keyword density.
+- [JSON Formatter](https://swiftools-web.pages.dev/json-formatter): Pretty-print, validate, and inspect JSON payloads in the browser.
+- [QR Code Generator](https://swiftools-web.pages.dev/qr-generator): Generate downloadable static QR codes for URLs and text.
+- [Invoice Generator](https://swiftools-web.pages.dev/invoice-generator): Create printable PDF invoices with line items, discounts, and tax calculations.
+
+## Featured Guides
+- [How to Merge Multiple PDF Files Privately](https://swiftools-web.pages.dev/guides/how-to-merge-multiple-pdf-files): Step-by-step guide to combining PDFs locally without uploading files.
+- [JPG vs PNG vs WebP Explained](https://swiftools-web.pages.dev/guides/jpg-vs-png-vs-webp-explained): Side-by-side comparison of web image formats, compression, and transparency.
+- [What Is JSON? Syntax & Data Types Explained](https://swiftools-web.pages.dev/guides/what-is-json): Practical guide to JSON structure, data types, and common parsing mistakes.
+- [URL Encoding: encodeURI vs encodeURIComponent](https://swiftools-web.pages.dev/guides/understanding-url-encoding): When and how to percent-encode query parameters and full URLs.
+- [How to Calculate Percentage & Percent Change](https://swiftools-web.pages.dev/guides/how-to-calculate-percentage): Worked formulas for percentages, ratios, and percent increase or decrease.
+
+## Optional
+- [About SwiftTools](https://swiftools-web.pages.dev/about): Mission, local-processing architecture, and transparency notes.
+- [Contact](https://swiftools-web.pages.dev/contact): Support, bug reports, corrections, and suggestions.
+- [Privacy Policy](https://swiftools-web.pages.dev/privacy): Local browser processing, localStorage keys, third-party services, and ad disclosures.
+- [Terms of Service](https://swiftools-web.pages.dev/terms): Acceptable use, output ownership, and limitations.
+- [Disclaimer](https://swiftools-web.pages.dev/disclaimer): Accuracy notes for calculators (including BMI), JWT decoding, and backups.
+- [Cookie Information](https://swiftools-web.pages.dev/cookies): Browser storage inventory and local preference controls.
+- [Sitemap](https://swiftools-web.pages.dev/sitemap.xml): Full XML sitemap of all 138 canonical indexable URLs.

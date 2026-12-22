@@ -1,0 +1,9 @@
+{
+  "@context": "https://schema.org",
+  "catalogVersion": "1.0",
+  "publisher": {
+    "name": "SwiftTools",
+    "url": "https://swiftools-web.pages.dev/"
+  },
+  "entries": []
+}
