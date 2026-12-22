@@ -1,0 +1,965 @@
+{
+  "summary": {
+    "timestamp": "2026-12-22T11:03:23.458Z",
+    "durationMs": 126449,
+    "chromiumExecutable": "/ms-playwright/chrome-headless-shell-linux64/chrome-headless-shell",
+    "coreTestsTotal": 13,
+    "coreTestsPassed": 13,
+    "coreTestsFailed": 0,
+    "toolsTotal": 96,
+    "toolsPass": 88,
+    "toolsPartial": 8,
+    "toolsFail": 0,
+    "toolsNotTested": 0,
+    "unexpectedConsoleErrors": 0,
+    "uncaughtPageErrors": 0
+  },
+  "coreTests": [
+    {
+      "name": "Static ads.txt served as text/plain",
+      "status": "PASS",
+      "detail": "200 OK text/plain, exact AdSense publisher line",
+      "errors": []
+    },
+    {
+      "name": "Static robots.txt & sitemap.xml served cleanly",
+      "status": "PASS",
+      "detail": "robots.txt 200, sitemap.xml 200 (138 URLs)",
+      "errors": []
+    },
+    {
+      "name": "Homepage load, SEO metadata, desktop/tablet/mobile overflow",
+      "status": "PASS",
+      "detail": "Title OK, H1 OK, 0px overflow at 1440/768/390",
+      "errors": []
+    },
+    {
+      "name": "Global Search Modal (Ctrl+K) & open JSON Formatter",
+      "status": "PASS",
+      "detail": "Ctrl+K opens modal, search filters, navigates to /json-formatter",
+      "errors": []
+    },
+    {
+      "name": "All 6 Category Pages load with correct counts",
+      "status": "PASS",
+      "detail": "All 6 category routes verified",
+      "errors": []
+    },
+    {
+      "name": "All Tools Directory filtering",
+      "status": "PASS",
+      "detail": "Filter input works on /all-tools",
+      "errors": []
+    },
+    {
+      "name": "Guides Center & Article Navigation",
+      "status": "PASS",
+      "detail": "Search guides & open article verified",
+      "errors": []
+    },
+    {
+      "name": "All 6 Legal Pages + Contact form validation & submit",
+      "status": "PASS",
+      "detail": "6 legal routes OK, contact empty validation + mailto draft OK",
+      "errors": []
+    },
+    {
+      "name": "Favorites & Recent Tools persistence across reload",
+      "status": "PASS",
+      "detail": "Favorite toggle & recent tools persist in localStorage across reload",
+      "errors": []
+    },
+    {
+      "name": "Light/Dark Mode toggle & persistence across reload",
+      "status": "PASS",
+      "detail": "Theme toggle & reload persistence verified",
+      "errors": []
+    },
+    {
+      "name": "404 Not Found Route renders gracefully",
+      "status": "PASS",
+      "detail": "404 view renders cleanly",
+      "errors": []
+    },
+    {
+      "name": "Mobile menu drawer toggle (390×844)",
+      "status": "PASS",
+      "detail": "Mobile drawer opens and closes",
+      "errors": []
+    },
+    {
+      "name": "Responsive overflow spot-check across 6 tool categories (1440/768/390)",
+      "status": "PASS",
+      "detail": "0px horizontal overflow across all 6 category tool pages at 1440/768/390",
+      "errors": []
+    }
+  ],
+  "toolResults": [
+    {
+      "id": "pdf-merger",
+      "name": "PDF Merger",
+      "category": "pdf",
+      "testPerformed": "Upload invalid/corrupt files, merge 2 valid PDFs, reorder, download PDF, clear",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "pdf-splitter",
+      "name": "PDF Splitter",
+      "category": "pdf",
+      "testPerformed": "Upload sample-a.pdf, invalid range error, split range download, individual split downloads",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "pdf-compressor",
+      "name": "PDF Compressor",
+      "category": "pdf",
+      "testPerformed": "Upload sample-a.pdf, test lossless & raster (pdfjs worker) compression downloads",
+      "status": "PARTIAL",
+      "issue": "Both lossless and raster PDF compression work, but small/already-optimized PDFs may show minimal savings and raster mode removes selectable text (inherent client-side limitation, disclosed in UI).",
+      "errors": []
+    },
+    {
+      "id": "pdf-page-extractor",
+      "name": "PDF Page Extractor",
+      "category": "pdf",
+      "testPerformed": "Upload sample-a.pdf, invalid range alert, extract page 2 download",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "pdf-page-reorder",
+      "name": "PDF Page Reordering",
+      "category": "pdf",
+      "testPerformed": "Upload sample-a.pdf, verify thumbnails render via pdfjs worker, reverse order, download",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "pdf-to-image",
+      "name": "PDF to Image Converter",
+      "category": "pdf",
+      "testPerformed": "Upload sample-a.pdf, render pages to PNG via pdfjs worker, verify preview & download link",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-to-pdf",
+      "name": "Image to PDF Converter",
+      "category": "pdf",
+      "testPerformed": "Reject invalid.txt, upload PNG + JPG, create & download PDF",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "pdf-rotator",
+      "name": "PDF Rotation",
+      "category": "pdf",
+      "testPerformed": "Upload sample-a.pdf, rotate range page 1 by 90°, invalid range alert, download PDF",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "pdf-page-counter",
+      "name": "PDF Page Counter",
+      "category": "pdf",
+      "testPerformed": "Upload 2 valid PDFs + 1 corrupt PDF, verify count=3, export CSV download",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "pdf-metadata-viewer",
+      "name": "PDF Metadata Viewer",
+      "category": "pdf",
+      "testPerformed": "Upload sample-a.pdf, check metadata table, download stripped copy",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-compressor",
+      "name": "Image Compressor",
+      "category": "image",
+      "testPerformed": "Reject invalid.txt, reject 51MB oversized file, compress sample.png to WebP & download",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-resizer",
+      "name": "Image Resizer",
+      "category": "image",
+      "testPerformed": "Upload sample.png, test aspect lock (240w -> 160h), download resized PNG",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-cropper",
+      "name": "Image Cropper",
+      "category": "image",
+      "testPerformed": "Reject invalid.txt, upload sample.png, apply 1:1 preset, download cropped PNG",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-format-converter",
+      "name": "Image Format Converter",
+      "category": "image",
+      "testPerformed": "Upload sample.svg, convert to JPG & download; reject invalid.txt",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-to-base64",
+      "name": "Image to Base64 Converter",
+      "category": "image",
+      "testPerformed": "Reject invalid.txt, upload sample.png, switch modes, copy snippet",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "base64-to-image",
+      "name": "Base64 to Image Converter",
+      "category": "image",
+      "testPerformed": "Test invalid Base64 error alert, valid PNG Data URI decode & download",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-color-picker",
+      "name": "Image Color Picker",
+      "category": "image",
+      "testPerformed": "Upload sample.png, click canvas pixel, verify swatch history updates",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "color-palette-generator",
+      "name": "Color Palette Generator",
+      "category": "image",
+      "testPerformed": "Change harmony mode, extract dominant colors from sample.png, copy CSS variables",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "hex-to-rgb",
+      "name": "HEX to RGB Converter",
+      "category": "image",
+      "testPerformed": "Test invalid hex message, valid #FF0080 -> rgb(255, 0, 128), copy RGB",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "rgb-to-hex",
+      "name": "RGB to HEX Converter",
+      "category": "image",
+      "testPerformed": "Enter 255, 0, 128 -> #FF0080, test out-of-range clamp (300->FF), copy HEX",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "favicon-generator",
+      "name": "Favicon Generator",
+      "category": "image",
+      "testPerformed": "Upload sample.png, verify 6 icon sizes (16–192), download 32px PNG & copy HTML",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "social-media-resizer",
+      "name": "Social Media Image Resizer",
+      "category": "image",
+      "testPerformed": "Upload sample.png, pick YouTube Thumbnail preset (1280×720), download JPG",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-metadata-viewer",
+      "name": "Image Metadata Viewer",
+      "category": "image",
+      "testPerformed": "Reject invalid.txt, inspect sample.png (120×80) & sampleJpg metadata table",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-metadata-remover",
+      "name": "Image Metadata Remover",
+      "category": "image",
+      "testPerformed": "Upload sampleJpg, verify clean re-encode copy ready & download JPG",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "image-watermark",
+      "name": "Image Watermark Tool",
+      "category": "image",
+      "testPerformed": "Upload sample.png, toggle tiled watermark, download watermarked PNG",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "word-counter",
+      "name": "Word Counter",
+      "category": "text",
+      "testPerformed": "Empty check, type 5 words / 2 sentences, Load Example, Download .txt, Clear",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "character-counter",
+      "name": "Character Counter",
+      "category": "text",
+      "testPerformed": "Type \"Hello world\" -> 11 chars / 10 no spaces, check SEO bar",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "sentence-counter",
+      "name": "Sentence Counter",
+      "category": "text",
+      "testPerformed": "Type 3 sentences, verify count=3 and list rendered",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "reading-time-calculator",
+      "name": "Reading Time Calculator",
+      "category": "text",
+      "testPerformed": "Paste 200 words -> 1 min at 200 WPM, adjust slider",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "case-converter",
+      "name": "Case Converter",
+      "category": "text",
+      "testPerformed": "Convert UPPERCASE, camelCase, snake_case, kebab-case, and Undo",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "text-cleaner",
+      "name": "Text Cleaner",
+      "category": "text",
+      "testPerformed": "Strip HTML, normalize smart quotes & dashes, trim & drop blank lines",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "duplicate-line-remover",
+      "name": "Duplicate Line Remover",
+      "category": "text",
+      "testPerformed": "Load example (6 lines -> 4 unique, 2 removed), toggle case sensitivity -> 5 unique",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "remove-extra-spaces",
+      "name": "Remove Extra Spaces",
+      "category": "text",
+      "testPerformed": "Collapse double spaces, tabs, and 4 blank lines",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "text-reverser",
+      "name": "Text Reverser",
+      "category": "text",
+      "testPerformed": "Reverse characters, words, and lines",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "text-sorter",
+      "name": "Text Sorter",
+      "category": "text",
+      "testPerformed": "Sort A->Z, Z->A, numeric (10, 2, 30 -> 2, 10, 30), length",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "text-comparison",
+      "name": "Text Comparison Tool",
+      "category": "text",
+      "testPerformed": "Verify LCS diff counts (+2 added, -2 removed), copy diff, clear",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "find-and-replace",
+      "name": "Find and Replace",
+      "category": "text",
+      "testPerformed": "Plain replace with count, regex mode, invalid regex error",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "lorem-ipsum-generator",
+      "name": "Lorem Ipsum Generator",
+      "category": "text",
+      "testPerformed": "Generate 25 words & 2 paragraphs, verify counts",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "readability-calculator",
+      "name": "Readability Calculator",
+      "category": "text",
+      "testPerformed": "Score sample prose, test empty text shows 0.0 / Enter text",
+      "status": "PARTIAL",
+      "issue": "Uses deterministic English syllable heuristic; helpful editing indicator rather than dictionary-exact syllable counts (disclosed in UI).",
+      "errors": []
+    },
+    {
+      "id": "keyword-density-analyzer",
+      "name": "Keyword Density Analyzer",
+      "category": "text",
+      "testPerformed": "Switch 1/2/3-word phrases, toggle stop words, export CSV download",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "slug-generator",
+      "name": "Text to Slug Generator",
+      "category": "text",
+      "testPerformed": "Accented title -> clean ASCII slug, switch hyphens/underscores",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "line-break-remover",
+      "name": "Line Break Remover",
+      "category": "text",
+      "testPerformed": "Join hard wraps while preserving blank-line paragraphs & without",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "text-statistics-analyzer",
+      "name": "Text Statistics Analyzer",
+      "category": "text",
+      "testPerformed": "Verify sample stats (no NaN), clear to 0, reload example",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "json-formatter",
+      "name": "JSON Formatter",
+      "category": "developer",
+      "testPerformed": "Valid format (2/4 spaces), broken JSON alert, download .json, copy, clear",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "json-validator",
+      "name": "JSON Validator",
+      "category": "developer",
+      "testPerformed": "Valid root/keys/depth check, broken JSON alert",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "json-minifier",
+      "name": "JSON Minifier",
+      "category": "developer",
+      "testPerformed": "Pretty JSON -> single-line minified output",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "html-formatter",
+      "name": "HTML Formatter",
+      "category": "developer",
+      "testPerformed": "Compact HTML -> indented lines respecting void tags",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "html-minifier",
+      "name": "HTML Minifier",
+      "category": "developer",
+      "testPerformed": "Strip HTML comments/whitespace & test <pre> whitespace preservation",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "css-formatter",
+      "name": "CSS Formatter",
+      "category": "developer",
+      "testPerformed": "Compact CSS -> formatted multi-line rule",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "css-minifier",
+      "name": "CSS Minifier",
+      "category": "developer",
+      "testPerformed": "Strip comments, whitespace, trailing semicolon before }",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "js-minifier",
+      "name": "JavaScript Minifier",
+      "category": "developer",
+      "testPerformed": "Strip comments while preserving string literals",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "base64-encoder",
+      "name": "Base64 Encoder",
+      "category": "developer",
+      "testPerformed": "UTF-8 emoji encoding + URL-safe toggle",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "base64-decoder",
+      "name": "Base64 Decoder",
+      "category": "developer",
+      "testPerformed": "Decode default string, valid UTF-8, invalid Base64 error alert",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "url-encoder",
+      "name": "URL Encoder",
+      "category": "developer",
+      "testPerformed": "Encode special chars & spaces",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "url-decoder",
+      "name": "URL Decoder",
+      "category": "developer",
+      "testPerformed": "Decode query params table + malformed %E0%A4%A error alert",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "uuid-generator",
+      "name": "UUID Generator",
+      "category": "developer",
+      "testPerformed": "Generate 3 uppercase dashless UUIDs, verify format, download .txt",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "hash-generator",
+      "name": "Hash Generator",
+      "category": "developer",
+      "testPerformed": "Verify known SHA-256 & MD5 for \"hello\"",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "timestamp-converter",
+      "name": "Timestamp Converter",
+      "category": "developer",
+      "testPerformed": "Epoch 0 -> 1970-01-01T00:00:00.000Z, invalid epoch error, Reset to Now",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "regex-tester",
+      "name": "Regex Tester",
+      "category": "developer",
+      "testPerformed": "Verify 2 email matches highlighted, test invalid regex alert",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "html-entity-encoder",
+      "name": "HTML Entity Encoder",
+      "category": "developer",
+      "testPerformed": "Encode <script>\"'& entities",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "html-entity-decoder",
+      "name": "HTML Entity Decoder",
+      "category": "developer",
+      "testPerformed": "Decode HTML entities safely as text",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "sql-formatter",
+      "name": "SQL Formatter",
+      "category": "developer",
+      "testPerformed": "Format lowercase SQL with uppercase clause breaks",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "jwt-decoder",
+      "name": "JWT Decoder",
+      "category": "developer",
+      "testPerformed": "Decode default JWT claims, verify signature disclaimer, malformed JWT alert",
+      "status": "PARTIAL",
+      "issue": "Decodes Base64URL header/payload only; does NOT verify cryptographic signatures (inherent client-side inspection tool, disclosed prominently in UI).",
+      "errors": []
+    },
+    {
+      "id": "percentage-calculator",
+      "name": "Percentage Calculator",
+      "category": "calculator",
+      "testPerformed": "15% of 240=36, X is % of Y div-by-0 check, % change 100->125=+25.00%",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "age-calculator",
+      "name": "Age Calculator",
+      "category": "calculator",
+      "testPerformed": "Exact DOB 2000-01-01 as of 2026-01-01 = 26y, inverted DOB error",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "date-difference-calculator",
+      "name": "Date Difference Calculator",
+      "category": "calculator",
+      "testPerformed": "2026-01-01 to 2026-01-15 = 14 calendar days, 10 weekdays",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "time-duration-calculator",
+      "name": "Time Duration Calculator",
+      "category": "calculator",
+      "testPerformed": "Overnight shift 22:00 to 06:00 minus 30m break = 7h 30m",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "average-calculator",
+      "name": "Average Calculator",
+      "category": "calculator",
+      "testPerformed": "10,20,30 -> Mean 20.00, empty input error",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "ratio-calculator",
+      "name": "Ratio Calculator",
+      "category": "calculator",
+      "testPerformed": "1920:1080 -> 16 : 9, scaled to 1280 -> 720.00",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "discount-calculator",
+      "name": "Discount Calculator",
+      "category": "calculator",
+      "testPerformed": "$120 with 25% + 10% stacked = 81.00 (32.50% off)",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "sales-tax-calculator",
+      "name": "Sales Tax Calculator",
+      "category": "calculator",
+      "testPerformed": "Forward 100+8.25%=108.25, Reverse 108.25->100.00",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "profit-margin-calculator",
+      "name": "Profit Margin Calculator",
+      "category": "calculator",
+      "testPerformed": "Cost 60, Revenue 100 -> Margin 40.00%, Markup 66.67%",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "bmi-calculator",
+      "name": "BMI Calculator",
+      "category": "calculator",
+      "testPerformed": "Metric 70kg/175cm -> 22.9, Imperial switch, medical disclaimer visible",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "length-converter",
+      "name": "Length Converter",
+      "category": "calculator",
+      "testPerformed": "10 m -> 32.808399 ft",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "weight-converter",
+      "name": "Weight Converter",
+      "category": "calculator",
+      "testPerformed": "5 kg -> 11.023113 lb",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "temperature-converter",
+      "name": "Temperature Converter",
+      "category": "calculator",
+      "testPerformed": "100°C -> 212.00°F & 373.15 K, -300°C absolute zero warning",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "data-storage-converter",
+      "name": "Data Storage Converter",
+      "category": "calculator",
+      "testPerformed": "1000 GB -> 931.322575 GiB",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "speed-converter",
+      "name": "Speed Converter",
+      "category": "calculator",
+      "testPerformed": "100 km/h -> 62.137119 mph",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "area-converter",
+      "name": "Area Converter",
+      "category": "calculator",
+      "testPerformed": "100 sqm -> 1,076.391042 sqft",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "volume-converter",
+      "name": "Volume Converter",
+      "category": "calculator",
+      "testPerformed": "10 l -> 2.641721 gal",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "time-zone-converter",
+      "name": "Time Zone Converter",
+      "category": "calculator",
+      "testPerformed": "2026-07-01T12:00 UTC -> New York 8:00 AM (EDT)",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "qr-generator",
+      "name": "QR Code Generator",
+      "category": "productivity",
+      "testPerformed": "Generate PNG/SVG downloads, test low-contrast warning, empty clear state",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "qr-scanner",
+      "name": "QR Code Scanner",
+      "category": "productivity",
+      "testPerformed": "Decode sample-qr.png via file upload, test non-QR sample.png alert (no live camera available)",
+      "status": "PARTIAL",
+      "issue": "File upload QR decoding verified with sample-qr.png and no-QR error verified with sample.png. Live webcam scanning could NOT be tested in headless Chromium (manual test required on physical camera).",
+      "errors": []
+    },
+    {
+      "id": "random-number-generator",
+      "name": "Random Number Generator",
+      "category": "productivity",
+      "testPerformed": "Inverted min/max error, overflow guard, valid unique draw of 5 in 1–10",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "random-name-picker",
+      "name": "Random Name Picker",
+      "category": "productivity",
+      "testPerformed": "Pick winner from list, verify history & clear",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "checklist-maker",
+      "name": "Checklist Maker",
+      "category": "productivity",
+      "testPerformed": "Add item, toggle done, reload persistence, download .md, clear",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "todo-list",
+      "name": "To-Do List",
+      "category": "productivity",
+      "testPerformed": "Add High priority task, filter Completed, reload persistence, delete",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "invoice-generator",
+      "name": "Invoice Generator",
+      "category": "productivity",
+      "testPerformed": "Add line item, test ₹ WinAnsi notice, download PDF, reset",
+      "status": "PARTIAL",
+      "issue": "PDF export works reliably (including WinAnsi transliteration for non-Latin currency symbols), but standard Helvetica PDF fonts cannot render native glyphs like ₹ or emojis — use Print → Save Unicode PDF for full Unicode output.",
+      "errors": []
+    },
+    {
+      "id": "receipt-generator",
+      "name": "Receipt Generator",
+      "category": "productivity",
+      "testPerformed": "Update total with tax, download PDF, reset",
+      "status": "PARTIAL",
+      "issue": "PDF export works reliably; standard Helvetica PDF fonts require Print → Save Unicode PDF for non-Latin characters or emoji (disclosed in UI).",
+      "errors": []
+    },
+    {
+      "id": "filename-generator",
+      "name": "Filename Generator",
+      "category": "productivity",
+      "testPerformed": "Set prefix & count=4, verify 4 clean ISO-dated names, copy",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "password-strength-checker",
+      "name": "Password Strength Checker",
+      "category": "productivity",
+      "testPerformed": "Test weak \"1234\" vs strong passphrase entropy rating",
+      "status": "PARTIAL",
+      "issue": "Offline character-pool entropy estimate only; does not query external breach databases or dictionary corpora (disclosed in UI).",
+      "errors": []
+    },
+    {
+      "id": "text-case-templates",
+      "name": "Text Case Templates",
+      "category": "productivity",
+      "testPerformed": "Type phrase, verify Git branch & ENV_VAR templates generated",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "meeting-notes-generator",
+      "name": "Meeting Notes Template Generator",
+      "category": "productivity",
+      "testPerformed": "Edit title, download .md, reset",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "daily-planner",
+      "name": "Daily Planner",
+      "category": "productivity",
+      "testPerformed": "Enter priority & notes, reload persistence, clear",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "study-planner",
+      "name": "Study Planner",
+      "category": "productivity",
+      "testPerformed": "Switch Focus/Break timer, add subject, reload persistence, delete",
+      "status": "PASS",
+      "issue": "",
+      "errors": []
+    },
+    {
+      "id": "business-name-generator",
+      "name": "Business Name Brainstorming Tool",
+      "category": "productivity",
+      "testPerformed": "Enter keyword \"Solar\", shuffle ideas, verify rule-based transparency note",
+      "status": "PARTIAL",
+      "issue": "Rule-based word combiner only (not AI) and does not check trademark or domain availability (disclosed in UI).",
+      "errors": []
+    }
+  ],
+  "allConsoleErrors": [],
+  "allPageErrors": []
+}

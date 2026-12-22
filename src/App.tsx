@@ -189,13 +189,24 @@ export function App() {
 
   // Dynamic SEO metadata + canonical + JSON-LD per route
   useEffect(() => {
-    let title = 'SwiftTools — Your All-in-One Free Online Productivity Toolkit';
+    let title = 'SwiftTools – 96+ Free Online Tools for PDF, Images, Text & More';
     let desc =
-      'Free online tools for PDFs, images, text, calculations, developer utilities, and everyday productivity. Fast, simple, and privacy-conscious.';
+      'Explore 96+ free online tools with SwiftTools. Compress PDFs and images, convert files, edit text, use developer utilities, calculate values, and organize your work—all in one place.';
+    let ogType = 'website';
     const path = routeToPath(route);
     const canonical = `${SITE_ORIGIN}${path === '/' ? '/' : path}`;
     let breadcrumb: object | null = null;
     let articleLd: object | null = null;
+    let webAppLd: object | null = null;
+
+    const schemaCategoryMap: Record<ToolCategoryId, string> = {
+      pdf: 'UtilitiesApplication',
+      image: 'MultimediaApplication',
+      text: 'UtilitiesApplication',
+      developer: 'DeveloperApplication',
+      calculator: 'UtilitiesApplication',
+      productivity: 'BusinessApplication',
+    };
 
     if (route.type === 'all-tools') {
       title = 'All Free Online Tools Directory | SwiftTools';
@@ -217,7 +228,8 @@ export function App() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-          { '@type': 'ListItem', position: 2, name: cat.label, item: canonical },
+          { '@type': 'ListItem', position: 2, name: 'All Tools', item: `${SITE_ORIGIN}/all-tools` },
+          { '@type': 'ListItem', position: 3, name: cat.label, item: canonical },
         ],
       };
     } else if (route.type === 'tool') {
@@ -234,14 +246,38 @@ export function App() {
           { '@type': 'ListItem', position: 3, name: tool.name, item: canonical },
         ],
       };
+      webAppLd = {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: tool.name,
+        url: canonical,
+        description: tool.seoDescription,
+        applicationCategory: schemaCategoryMap[tool.category],
+        operatingSystem: 'All',
+        browserRequirements: 'Requires JavaScript',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+      };
     } else if (route.type === 'guides') {
       title = 'Guides & Tutorials – PDF, Image, Writing, Dev & Productivity | SwiftTools';
       desc = 'Original tutorials explaining PDF workflows, image formats, readability metrics, developer tools, and productivity techniques.';
+      breadcrumb = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Guides & Tutorials', item: canonical },
+        ],
+      };
     } else if (route.type === 'guide') {
       const g = GUIDE_MAP[route.slug];
       if (g) {
         title = g.seoTitle;
         desc = g.seoDescription;
+        ogType = 'article';
         breadcrumb = {
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
@@ -255,7 +291,9 @@ export function App() {
           '@context': 'https://schema.org',
           '@type': 'Article',
           headline: g.title,
-          description: g.summary,
+          description: g.seoDescription,
+          url: canonical,
+          mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
           dateModified: g.lastReviewed,
           publisher: { '@type': 'Organization', name: 'SwiftTools', url: `${SITE_ORIGIN}/` },
         };
@@ -263,6 +301,16 @@ export function App() {
     } else if (route.type === 'legal') {
       title = LEGAL_META[route.pageId].seoTitle;
       desc = LEGAL_META[route.pageId].seoDescription;
+      const legalCrumbName =
+        route.pageId === 'about' ? 'About SwiftTools' : LEGAL_META[route.pageId].title;
+      breadcrumb = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: legalCrumbName, item: canonical },
+        ],
+      };
     } else if (route.type === 'not-found') {
       title = 'Page Not Found | SwiftTools';
       desc = 'The requested page could not be found on SwiftTools.';
@@ -273,12 +321,14 @@ export function App() {
     upsertMeta('meta[property="og:title"]', { property: 'og:title', content: title });
     upsertMeta('meta[property="og:description"]', { property: 'og:description', content: desc });
     upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonical });
+    upsertMeta('meta[property="og:type"]', { property: 'og:type', content: ogType });
     upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: title });
     upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: desc });
     upsertMeta('meta[name="robots"]', { name: 'robots', content: route.type === 'not-found' ? 'noindex, follow' : 'index, follow' });
     upsertCanonical(canonical);
     upsertDynamicJsonLd('ld-breadcrumb', breadcrumb);
     upsertDynamicJsonLd('ld-article', articleLd);
+    upsertDynamicJsonLd('ld-webapp', webAppLd);
   }, [route]);
 
   const openHome = () => navigate({ type: 'home' });

@@ -10,7 +10,7 @@ export const CATEGORIES: CategoryMeta[] = [
       'Merge, split, compress, rotate, reorder, convert, inspect, and count PDF pages right inside your browser with zero server uploads.',
     seoTitle: 'Free Online PDF & Document Tools – Merge, Split & Convert | SwiftTools',
     seoDescription:
-      'Combine, split, compress, rotate, reorder, extract pages, inspect metadata, and convert PDFs to or from images 100% locally in your browser.',
+      'Combine, split, compress, rotate, reorder, extract pages, inspect metadata, and convert PDFs to or from images locally in your browser.',
   },
   {
     id: 'image',

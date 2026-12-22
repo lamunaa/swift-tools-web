@@ -172,7 +172,7 @@ export const GUIDES_PART_2: GuideArticle[] = [
     category: 'developer',
     categoryLabel: 'Developer Education',
     summary: 'Learn the difference between encodeURIComponent and encodeURI so query parameters never break links.',
-    seoTitle: 'Understanding URL Encoding (encodeURI vs encodeURIComponent) | SwiftTools Guides',
+    seoTitle: 'URL Encoding: encodeURI vs encodeURIComponent | SwiftTools Guides',
     seoDescription: 'Why spaces become %20, when to use encodeURIComponent vs encodeURI, and how to debug query parameters safely.',
     readingTime: '3 min read',
     status: 'published',

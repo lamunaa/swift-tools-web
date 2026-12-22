@@ -36,6 +36,25 @@ function formatHtmlCode(html: string): string {
     .join('\n');
 }
 
+function minifyHtmlCode(html: string): string {
+  const preserved: string[] = [];
+  const placeholder = (i: number) => `__SWIFTTOOLS_HTML_KEEP_${i}__`;
+  const masked = html.replace(
+    /<(pre|textarea|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,
+    (match) => {
+      const idx = preserved.length;
+      preserved.push(match);
+      return placeholder(idx);
+    }
+  );
+  const minified = masked
+    .replace(/<!--(?!\[if[\s\S]*?\])[\s\S]*?-->/g, '')
+    .replace(/>\s+</g, '><')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return minified.replace(/__SWIFTTOOLS_HTML_KEEP_(\d+)__/g, (_, i) => preserved[Number(i)] ?? '');
+}
+
 function formatCssCode(css: string): string {
   return css
     .replace(/\s*\{\s*/g, ' {\n  ')
@@ -188,7 +207,7 @@ const CodeTransformTool: React.FC<{ kind: 'html-fmt' | 'html-min' | 'css-fmt' | 
   const output = useMemo(() => {
     if (!input.trim()) return '';
     if (kind === 'html-fmt') return formatHtmlCode(input);
-    if (kind === 'html-min') return input.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').replace(/\s+/g, ' ').trim();
+    if (kind === 'html-min') return minifyHtmlCode(input);
     if (kind === 'css-fmt') return formatCssCode(input);
     if (kind === 'css-min') return minifyCssCode(input);
     if (kind === 'js-min') return minifyJsCode(input);
@@ -382,7 +401,10 @@ const HashGeneratorTool: React.FC = () => {
 const TimestampConverterTool: React.FC = () => {
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
   const [epochInput, setEpochInput] = useState(() => String(Math.floor(Date.now() / 1000)));
-  const [dateInput, setDateInput] = useState(() => new Date().toISOString().slice(0, 16));
+  const [dateInput, setDateInput] = useState(() => {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  });
 
   useEffect(() => {
     const t = window.setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 1000);

@@ -617,7 +617,7 @@ const Base64ToImageTool: React.FC = () => {
   const [imgError, setImgError] = useState(false);
 
   const trimmed = input.trim();
-  const dataUriMatch = trimmed.match(/^data:(image\/[a-zA-Z0-9+.-]+);/);
+  const dataUriMatch = trimmed.match(/^data:(image\/[a-zA-Z0-9+.-]+)(;base64)?,([\s\S]*)$/i);
   const resolvedMime = dataUriMatch ? dataUriMatch[1].toLowerCase() : mime;
   const ext = resolvedMime.includes('jpeg') || resolvedMime.includes('jpg')
     ? 'jpg'
@@ -628,11 +628,37 @@ const Base64ToImageTool: React.FC = () => {
     : resolvedMime.includes('gif')
     ? 'gif'
     : 'png';
-  const src = !trimmed ? '' : trimmed.startsWith('data:image/') ? trimmed : `data:${mime};base64,${trimmed.replace(/\s+/g, '')}`;
+
+  const isLikelyBase64 = (s: string) => {
+    const clean = s.replace(/\s+/g, '');
+    return clean.length >= 4 && /^[A-Za-z0-9+/=_-]+$/.test(clean);
+  };
+
+  let src = '';
+  let formatInvalid = false;
+  if (trimmed) {
+    if (dataUriMatch) {
+      const isB64 = Boolean(dataUriMatch[2]);
+      const payload = dataUriMatch[3] || '';
+      if (isB64 && !isLikelyBase64(payload)) {
+        formatInvalid = true;
+      } else {
+        src = trimmed;
+      }
+    } else if (/^data:/i.test(trimmed)) {
+      formatInvalid = true;
+    } else if (!isLikelyBase64(trimmed)) {
+      formatInvalid = true;
+    } else {
+      src = `data:${mime};base64,${trimmed.replace(/\s+/g, '')}`;
+    }
+  }
 
   useEffect(() => {
     setImgError(false);
-  }, [src]);
+  }, [src, formatInvalid]);
+
+  const showError = formatInvalid || imgError;
 
   return (
     <SectionCard className="space-y-4">
@@ -647,9 +673,9 @@ const Base64ToImageTool: React.FC = () => {
           <option value="image/svg+xml">image/svg+xml</option>
         </select>
       </div>
-      {src && (
+      {trimmed && (
         <div className="space-y-3">
-          {imgError ? (
+          {showError ? (
             <div role="alert" className="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300">
               Invalid Base64 image data. Check that the string is complete, uses valid Base64 characters, and matches the selected MIME type.
             </div>
@@ -665,7 +691,7 @@ const Base64ToImageTool: React.FC = () => {
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={imgError} onClick={() => downloadDataUrl(src, `decoded-image.${ext}`)} className={BTN_PRIMARY}>
+            <button type="button" disabled={showError || !src} onClick={() => downloadDataUrl(src, `decoded-image.${ext}`)} className={BTN_PRIMARY}>
               <Download className="w-4 h-4" /><span>Download {ext.toUpperCase()}</span>
             </button>
             <ClearButton onClick={() => setInput('')} />

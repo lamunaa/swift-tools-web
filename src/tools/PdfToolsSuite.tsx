@@ -56,6 +56,8 @@ interface LoadedPdf {
   name: string;
   size: number;
   pageCount: number;
+  firstPageWidth?: number;
+  firstPageHeight?: number;
   bytes: ArrayBuffer;
 }
 
@@ -66,11 +68,15 @@ async function readPdfFile(file: File): Promise<LoadedPdf> {
   }
   const bytes = await file.arrayBuffer();
   const doc = await PDFDocument.load(bytes.slice(0), { ignoreEncryption: false });
+  const pageCount = doc.getPageCount();
+  const firstPage = pageCount > 0 ? doc.getPage(0).getSize() : null;
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     name: file.name,
     size: file.size,
-    pageCount: doc.getPageCount(),
+    pageCount,
+    firstPageWidth: firstPage?.width,
+    firstPageHeight: firstPage?.height,
     bytes,
   };
 }
@@ -1073,11 +1079,20 @@ const PdfPageCounterTool: React.FC = () => {
   const totalPages = files.reduce((s, f) => s + f.pageCount, 0);
   const totalBytes = files.reduce((s, f) => s + f.size, 0);
 
+  const formatDims = (f: LoadedPdf) => {
+    if (!f.firstPageWidth || !f.firstPageHeight) return '—';
+    const wPt = Math.round(f.firstPageWidth);
+    const hPt = Math.round(f.firstPageHeight);
+    const wIn = (f.firstPageWidth / 72).toFixed(2);
+    const hIn = (f.firstPageHeight / 72).toFixed(2);
+    return `${wPt} × ${hPt} pt (${wIn} × ${hIn} in)`;
+  };
+
   const exportCsv = () => {
     const rows = [
-      ['Filename', 'Pages', 'Size (Bytes)', 'Size (Formatted)'],
-      ...files.map((f) => [f.name, String(f.pageCount), String(f.size), formatBytes(f.size)]),
-      ['TOTAL', String(totalPages), String(totalBytes), formatBytes(totalBytes)],
+      ['Filename', 'Pages', 'Page 1 Dimensions', 'Size (Bytes)', 'Size (Formatted)'],
+      ...files.map((f) => [f.name, String(f.pageCount), formatDims(f), String(f.size), formatBytes(f.size)]),
+      ['TOTAL', String(totalPages), '', String(totalBytes), formatBytes(totalBytes)],
     ];
     const csv = rows.map((r) => r.map((v) => csvCell(v)).join(',')).join('\n');
     downloadTextFile(csv, 'pdf-page-counts.csv', 'text/csv;charset=utf-8');
@@ -1107,6 +1122,7 @@ const PdfPageCounterTool: React.FC = () => {
                 <tr>
                   <th className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">Filename</th>
                   <th className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700 text-right">Pages</th>
+                  <th className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">Page 1 Size</th>
                   <th className="px-4 py-2.5 font-semibold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700 text-right">Size</th>
                 </tr>
               </thead>
@@ -1115,6 +1131,7 @@ const PdfPageCounterTool: React.FC = () => {
                   <tr key={f.id}>
                     <td className="px-4 py-2.5 text-slate-800 dark:text-slate-200 truncate max-w-xs">{f.name}</td>
                     <td className="px-4 py-2.5 text-right font-mono-tabular font-semibold">{f.pageCount}</td>
+                    <td className="px-4 py-2.5 font-mono-tabular text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">{formatDims(f)}</td>
                     <td className="px-4 py-2.5 text-right font-mono-tabular text-slate-600 dark:text-slate-400">{formatBytes(f.size)}</td>
                   </tr>
                 ))}
