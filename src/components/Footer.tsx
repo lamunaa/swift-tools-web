@@ -152,10 +152,10 @@ export const Footer: React.FC<FooterProps> = ({
           <p>
             Support:{' '}
             <a
-              href="mailto:support@swifttools.com"
+              href="mailto:swifttools.support@gmail.com"
               className="text-slate-700 dark:text-slate-300 hover:text-[#2563EB] dark:hover:text-blue-400 underline underline-offset-2"
             >
-              support@swifttools.com
+              swifttools.support@gmail.com
             </a>
           </p>
         </div>

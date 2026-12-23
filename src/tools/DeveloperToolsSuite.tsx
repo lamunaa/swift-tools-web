@@ -478,7 +478,7 @@ const TimestampConverterTool: React.FC = () => {
 const RegexTesterTool: React.FC = () => {
   const [pattern, setPattern] = useState('\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b');
   const [flags, setFlags] = useState('g');
-  const [text, setText] = useState('Contact us at support@swifttools.com or press@example.org for details.');
+  const [text, setText] = useState('Contact us at swifttools.support@gmail.com or press@example.org for details.');
 
   const result = useMemo(() => {
     if (!pattern) return { error: null, matches: [] as RegExpExecArray[], parts: [{ text, match: false }] };

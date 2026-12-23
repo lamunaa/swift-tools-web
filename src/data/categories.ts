@@ -96,7 +96,7 @@ export const LEGAL_META: Record<LegalPageId, { title: string; seoTitle: string; 
     title: 'Contact Us',
     seoTitle: 'Contact SwiftTools – Support, Bug Reports & Suggestions',
     seoDescription:
-      'Reach the SwiftTools team for support, corrections, privacy inquiries, or new tool requests at support@swifttools.com.',
+      'Reach the SwiftTools team for support, corrections, privacy inquiries, or new tool requests at swifttools.support@gmail.com.',
   },
   privacy: {
     title: 'Privacy Policy',

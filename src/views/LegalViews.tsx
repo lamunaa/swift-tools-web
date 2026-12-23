@@ -78,8 +78,8 @@ export const AboutView: React.FC<LegalCommonProps> = ({ onNavigateHome, onNaviga
           Contact page
         </a>{' '}
         or email{' '}
-        <a href="mailto:support@swifttools.com" className="text-[#2563EB] dark:text-blue-400 font-semibold hover:underline">
-          support@swifttools.com
+        <a href="mailto:swifttools.support@gmail.com" className="text-[#2563EB] dark:text-blue-400 font-semibold hover:underline">
+          swifttools.support@gmail.com
         </a>.
       </div>
     </div>
@@ -109,7 +109,7 @@ export const ContactView: React.FC<LegalCommonProps> = ({ onNavigateHome }) => {
     setSubmitted(true);
   };
 
-  const mailtoHref = `mailto:support@swifttools.com?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:swifttools.support@gmail.com?subject=${encodeURIComponent(
     `[SwiftTools] ${subject}`
   )}&body=${encodeURIComponent(`From: ${name.trim()} (${email.trim()})\n\n${message.trim()}`)}`;
 
@@ -122,11 +122,11 @@ export const ContactView: React.FC<LegalCommonProps> = ({ onNavigateHome }) => {
       <p>
         We welcome feedback on how to make SwiftTools more reliable and useful. You can email us directly at{' '}
         <a
-          href="mailto:support@swifttools.com"
+          href="mailto:swifttools.support@gmail.com"
           className="inline-flex items-center gap-1.5 text-[#2563EB] dark:text-blue-400 font-semibold hover:underline"
         >
           <Mail className="w-4 h-4" aria-hidden="true" />
-          support@swifttools.com
+          swifttools.support@gmail.com
         </a>
         , or draft your message below.
       </p>
@@ -293,8 +293,8 @@ export const PrivacyPolicyView: React.FC<LegalCommonProps> = ({ onNavigateHome, 
       </p>
       <p>
         Our static hosting provider (Cloudflare Pages) may automatically record standard technical request logs (such as IP address, browser type, and requested URL) to maintain security and reliability. For privacy inquiries, email{' '}
-        <a href="mailto:support@swifttools.com" className="text-[#2563EB] dark:text-blue-400 underline">
-          support@swifttools.com
+        <a href="mailto:swifttools.support@gmail.com" className="text-[#2563EB] dark:text-blue-400 underline">
+          swifttools.support@gmail.com
         </a>.
       </p>
     </section>
